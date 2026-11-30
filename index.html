@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Number Puzzle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./index.css">
+  <script src="./scripts.js" defer></script>
+
+  <style>
+   
+  </style>
+</head>
+<body class="min-h-screen bg-gray-100 text-gray-800">
+  <main class="max-w-6xl mx-auto my-6 sm:my-10 bg-white rounded-xl shadow-md p-4 sm:p-8">
+    <div class="flex justify-center mb-5">
+      <button id="startBtn" class="bg-green-500 hover:bg-green-600 text-white font-bold rounded-md px-7 py-3 shadow">
+        Bắt đầu
+      </button>
+    </div>
+
+    <section class="grid grid-cols-1 lg:grid-cols-[minmax(0,2.7fr)_minmax(150px,.8fr)] gap-4 max-w-4xl mx-auto">
+      <div class="bg-gray-50 rounded-lg shadow p-3 sm:p-4">
+        <div id="board" class="grid grid-cols-4 gap-3 sm:gap-4" aria-label="Bảng trò chơi"></div>
+      </div>
+
+      <aside class="flex flex-row lg:flex-col gap-4 lg:gap-3 items-start justify-center lg:justify-start">
+        <div class="bg-green-100 rounded-lg shadow p-4 text-center w-1/2 lg:w-full">
+          <h2 class="font-bold text-sm mb-2">Đồng Hồ</h2>
+          <div id="timer" class="text-2xl font-bold tabular-nums">00:00</div>
+        </div>
+        <div class="bg-gray-50 rounded-lg shadow p-4 text-center w-1/2 lg:w-full">
+          <h2 class="font-bold text-sm mb-3">Hướng Dẫn Di Chuyển</h2>
+          <div class="flex flex-col items-center gap-1 text-xs">
+            <span class="key">↑</span>
+            <div class="flex gap-1">
+              <span class="key">←</span><span class="key">↓</span><span class="key">→</span>
+            </div>
+            <div class="flex gap-1 mt-1">
+              <span class="key">W</span>
+            </div>
+            <div class="flex gap-1">
+              <span class="key">A</span><span class="key">S</span><span class="key">D</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="mt-5 bg-gray-50 rounded-lg shadow p-4">
+      <h2 class="font-bold text-center mb-3">Lịch Sử Lượt Chơi</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-gray-200">
+            <tr>
+              <th class="p-2 border border-gray-300 w-1/6">#</th>
+              <th class="p-2 border border-gray-300">Bước đi</th>
+              <th class="p-2 border border-gray-300">Thời Gian</th>
+            </tr>
+          </thead>
+          <tbody id="history">
+            <tr><td colspan="3" class="p-3 text-center text-gray-400">Chưa có lượt chơi hoàn thành</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p id="message" class="text-center font-bold mt-4 min-h-6" role="status"></p>
+  </main>
+
+
+</body>
+</html>
