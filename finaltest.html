@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduSpark - Nền tảng Học Trực Tuyến Thông Minh</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Be Vietnam Pro & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', '"Be Vietnam Pro"', 'sans-serif'],
+          },
+          colors: {
+            primary: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              200: '#C7D2FE',
+              500: '#6366F1',
+              600: '#4F46E5',
+              700: '#4338CA',
+              800: '#3730A3',
+              900: '#312E81',
+            },
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .toast-enter { animation: slideInRight 0.3s ease-out forwards; }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-primary-100 selection:text-primary-800">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
+      <!-- Logo -->
+      <button onclick="navigate('home')" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary-700 via-primary-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-primary-500/25 group-hover:scale-105 transition">
+          <i class="fa-solid fa-bolt text-lg"></i>
+        </div>
+        <div class="text-left">
+          <span class="font-display text-xl font-extrabold tracking-tight text-slate-900">Edu<span class="text-primary-600">Spark</span></span>
+          <p class="text-[10px] font-medium text-slate-500 -mt-1">Học thông minh hơn</p>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-1" id="desktopNav">
+        <!-- Rendered dynamically for active state -->
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Quick Search Button -->
+        <button onclick="toggleQuickSearch()" class="w-10 h-10 rounded-xl border border-slate-200 text-slate-600 hover:border-primary-500 hover:text-primary-600 hover:bg-primary-50 transition flex items-center justify-center" title="Tìm kiếm nhanh">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+
+        <!-- Auth Area -->
+        <div id="headerAuthArea" class="flex items-center gap-2"></div>
+
+        <!-- Mobile Menu Toggle -->
+        <button onclick="toggleMobileMenu()" class="lg:hidden w-10 h-10 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Search Dropdown Bar -->
+    <div id="quickSearchBar" class="hidden border-t border-slate-100 bg-white px-4 py-3 shadow-md">
+      <form onsubmit="handleQuickSearch(event)" class="max-w-3xl mx-auto flex gap-2">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input type="text" id="quickSearchInput" placeholder="Nhập tên khóa học, kỹ năng bạn muốn học (VD: React, UI/UX, IELTS)..." class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none text-sm">
+        </div>
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition">Tìm ngay</button>
+      </form>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-100 bg-white px-4 py-3 space-y-1 shadow-lg">
+      <button onclick="navigate('home'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-primary-50 hover:text-primary-700">Trang chủ</button>
+      <button onclick="navigate('courses'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-primary-50 hover:text-primary-700">Khóa học</button>
+      <button onclick="navigate('blog'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-primary-50 hover:text-primary-700">Blog</button>
+      <button onclick="navigate('contact'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-primary-50 hover:text-primary-700">Liên hệ</button>
+      <button onclick="navigate('faqs'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-primary-50 hover:text-primary-700">Câu hỏi thường gặp (FAQs)</button>
+      <button onclick="navigate('404'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-primary-50 hover:text-primary-700">Trang lỗi 404</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN SPA VIEWPORT ==================== -->
+  <main id="app" class="flex-1"></main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-900 text-slate-300 mt-20 pt-14 pb-8 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+      <!-- Col 1: About -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-600 to-emerald-500 flex items-center justify-center text-white">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <span class="font-display text-xl font-extrabold text-white">Edu<span class="text-emerald-400">Spark</span></span>
+        </div>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Nền tảng học trực tuyến thế hệ mới giúp hàng chục nghìn học viên Việt Nam nâng cấp kỹ năng công nghệ, thiết kế và kinh doanh thực chiến.
+        </p>
+        <div class="flex items-center gap-2.5 pt-1">
+          <a href="#" onclick="event.preventDefault(); showToast('Đã mở trang Facebook EduSpark', 'info')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-primary-600 text-slate-300 hover:text-white flex items-center justify-center transition"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="#" onclick="event.preventDefault(); showToast('Đã mở kênh YouTube EduSpark', 'info')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-primary-600 text-slate-300 hover:text-white flex items-center justify-center transition"><i class="fa-brands fa-youtube"></i></a>
+          <a href="#" onclick="event.preventDefault(); showToast('Đã mở trang LinkedIn EduSpark', 'info')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-primary-600 text-slate-300 hover:text-white flex items-center justify-center transition"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="#" onclick="event.preventDefault(); showToast('Đã mở kênh TikTok EduSpark', 'info')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-primary-600 text-slate-300 hover:text-white flex items-center justify-center transition"><i class="fa-brands fa-tiktok"></i></a>
+        </div>
+      </div>
+
+      <!-- Col 2: Support -->
+      <div>
+        <h4 class="text-white font-bold text-base mb-4">Hỗ trợ học viên</h4>
+        <ul class="space-y-2.5 text-sm text-slate-400">
+          <li><button onclick="navigate('contact')" class="hover:text-emerald-400 transition">Liên hệ trực tiếp</button></li>
+          <li><button onclick="navigate('blog')" class="hover:text-emerald-400 transition">Bài viết mới nhất</button></li>
+          <li><button onclick="navigate('faqs')" class="hover:text-emerald-400 transition">Câu hỏi thường gặp (FAQs)</button></li>
+          <li><button onclick="navigate('404')" class="hover:text-emerald-400 transition">Kiểm tra trang 404</button></li>
+        </ul>
+      </div>
+
+      <!-- Col 3: Programs -->
+      <div>
+        <h4 class="text-white font-bold text-base mb-4">Chương trình đào tạo</h4>
+        <ul class="space-y-2.5 text-sm text-slate-400">
+          <li><button onclick="filterByCategory('Lập trình')" class="hover:text-emerald-400 transition">Lập trình & Công nghệ</button></li>
+          <li><button onclick="filterByCategory('Thiết kế UI/UX')" class="hover:text-emerald-400 transition">Thiết kế UI/UX</button></li>
+          <li><button onclick="filterByCategory('Marketing')" class="hover:text-emerald-400 transition">Digital Marketing</button></li>
+          <li><button onclick="filterByCategory('Phân tích dữ liệu')" class="hover:text-emerald-400 transition">Phân tích dữ liệu</button></li>
+          <li><button onclick="filterByCategory('Ngoại ngữ')" class="hover:text-emerald-400 transition">Ngoại ngữ & IELTS</button></li>
+        </ul>
+      </div>
+
+      <!-- Col 4: Contact -->
+      <div>
+        <h4 class="text-white font-bold text-base mb-4">Thông tin liên hệ</h4>
+        <ul class="space-y-3 text-sm text-slate-400">
+          <li class="flex items-start gap-2.5">
+            <i class="fa-solid fa-location-dot text-emerald-400 mt-1"></i>
+            <span>Tầng 12, Tòa nhà Innovation Hub, Cầu Giấy, Hà Nội, Việt Nam</span>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <i class="fa-solid fa-phone text-emerald-400"></i>
+            <span>Hotline: 1900 8868 (8:00 - 21:30)</span>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <i class="fa-solid fa-envelope text-emerald-400"></i>
+            <span>hotro@eduspark.vn</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <p>© 2026 EduSpark Vietnam. Bảo lưu mọi quyền.</p>
+      <p>Thiết kế hiện đại dành cho cộng đồng học tập trực tuyến Việt Nam.</p>
+    </div>
+  </footer>
+
+  <!-- Back to top button -->
+  <button id="backToTopBtn" onclick="window.scrollTo({top:0, behavior:'smooth'})" class="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white shadow-lg shadow-primary-600/30 hidden items-center justify-center transition transform hover:-translate-y-1" title="Lên đầu trang">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
+  <!-- ==================== GLOBAL MODAL ==================== -->
+  <div id="modalOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div id="modalBox" class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden my-8"></div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-6 left-6 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU MẪU THỰC TẾ 100% TIẾNG VIỆT
+    // =========================================================================
+    const formatVND = (price) => {
+      if (price === 0) return 'Miễn phí';
+      return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
+    };
+
+    const imgFallback = (label) => `this.onerror=null; this.src='https://placehold.co/800x500/4338CA/FFFFFF?text=${encodeURIComponent(label)}';`;
+
+    const CATEGORIES = [
+      { name: 'Lập trình', icon: 'fa-code', count: 42, color: 'bg-indigo-50 text-indigo-600' },
+      { name: 'Thiết kế UI/UX', icon: 'fa-pen-nib', count: 28, color: 'bg-emerald-50 text-emerald-600' },
+      { name: 'Marketing', icon: 'fa-bullhorn', count: 35, color: 'bg-sky-50 text-sky-600' },
+      { name: 'Nhiếp ảnh', icon: 'fa-camera-retro', count: 19, color: 'bg-violet-50 text-violet-600' },
+      { name: 'Kinh doanh', icon: 'fa-briefcase', count: 31, color: 'bg-teal-50 text-teal-600' },
+      { name: 'Ngoại ngữ', icon: 'fa-language', count: 24, color: 'bg-blue-50 text-blue-600' },
+      { name: 'Phân tích dữ liệu', icon: 'fa-chart-pie', count: 22, color: 'bg-cyan-50 text-cyan-600' },
+      { name: 'Kỹ năng mềm', icon: 'fa-comments', count: 18, color: 'bg-emerald-50 text-emerald-700' }
+    ];
+
+    const INSTRUCTORS = [
+      {
+        id: 1,
+        name: 'ThS. Nguyễn Hoàng Minh',
+        title: 'Senior Fullstack Architect • 10 năm kinh nghiệm',
+        avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80',
+        bio: 'Nguyên Tech Lead tại nhiều tập đoàn công nghệ lớn. Đam mê chia sẻ kiến trúc phần mềm hiện đại và giúp hơn 12.000 học viên chuyển ngành thành công.',
+        coursesCount: 8,
+        studentsCount: 12400
+      },
+      {
+        id: 2,
+        name: 'Lê Thảo Vy',
+        title: 'Lead Product Designer tại FinTech Studio',
+        avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80',
+        bio: 'Chuyên gia thiết kế trải nghiệm người dùng và xây dựng Design System cho các ứng dụng triệu người dùng tại Việt Nam và Đông Nam Á.',
+        coursesCount: 6,
+        studentsCount: 8900
+      },
+      {
+        id: 3,
+        name: 'Trần Quốc Bảo',
+        title: 'Giám đốc Growth Marketing & Data Analytics',
+        avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80',
+        bio: 'Cố vấn chiến lược tăng trưởng cho hơn 50 doanh nghiệp SME, chuyên sâu về Performance Marketing, SEO và phân tích hành vi khách hàng.',
+        coursesCount: 5,
+        studentsCount: 7300
+      },
+      {
+        id: 4,
+        name: 'Phạm Lan Anh',
+        title: 'IELTS 8.5 Overall • Giảng viên Ngôn ngữ',
+        avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=80',
+        bio: 'Hơn 8 năm giảng dạy IELTS học thuật và tiếng Anh giao tiếp công sở với phương pháp tư duy phản xạ tự nhiên.',
+        coursesCount: 4,
+        studentsCount: 6100
+      }
+    ];
+
+    const COURSES = [
+      {
+        id: 1,
+        title: 'Lập trình Web Fullstack React, TypeScript & Node.js thực chiến',
+        category: 'Lập trình',
+        instructorId: 1,
+        duration: '8 tuần',
+        students: 2450,
+        level: 'Trung cấp',
+        lessonsCount: 48,
+        quizzesCount: 6,
+        price: 1290000,
+        originalPrice: 1990000,
+        rating: 4.9,
+        image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80',
+        overview: 'Khóa học toàn diện giúp bạn làm chủ từ nền tảng React hiện đại, TypeScript chặt chẽ đến xây dựng hệ thống Backend API bảo mật với Node.js, Express và cơ sở dữ liệu.',
+        outcomes: [
+          'Xây dựng thành thạo ứng dụng SPA với React 19, Hooks và Tailwind CSS',
+          'Thiết kế RESTful API chuẩn bảo mật JWT, phân quyền người dùng',
+          'Tối ưu hiệu năng, viết code sạch và triển khai dự án thực tế lên Cloud',
+          'Hoàn thiện 2 dự án lớn đưa ngay vào Portfolio xin việc'
+        ],
+        targetAudience: 'Sinh viên CNTT, lập trình viên Frontend muốn lên Fullstack hoặc người chuyển ngành đã biết HTML/CSS cơ bản.',
+        curriculum: [
+          {
+            section: 'Chương 1: Kiến trúc Web hiện đại & TypeScript cốt lõi',
+            lessons: [
+              { title: 'Giới thiệu lộ trình Fullstack & Cài đặt môi trường', duration: '12:30', free: true },
+              { title: 'Làm chủ TypeScript: Types, Interfaces & Generics', duration: '24:15', free: true },
+              { title: 'Tổ chức thư mục dự án chuẩn doanh nghiệp', duration: '18:40', free: false }
+            ]
+          },
+          {
+            section: 'Chương 2: Xây dựng giao diện chuyên nghiệp với React',
+            lessons: [
+              { title: 'State Management, Context API & Custom Hooks', duration: '31:20', free: false },
+              { title: 'Gọi API bất đồng bộ và xử lý lỗi mượt mà', duration: '26:10', free: false }
+            ]
+          },
+          {
+            section: 'Chương 3: Backend Node.js, Database & Triển khai',
+            lessons: [
+              { title: 'Xây dựng API đăng nhập bảo mật với JWT & Bcrypt', duration: '35:00', free: false },
+              { title: 'Deploy ứng dụng lên Cloud với CI/CD tự động', duration: '22:45', free: false }
+            ]
+          }
+        ],
+        faqs: [
+          { q: 'Chưa biết gì về lập trình có học được không?', a: 'Bạn nên nắm cơ bản về HTML, CSS và JavaScript nền tảng. Khóa học cũng có phần ôn tập nhanh ở Chương 1.' },
+          { q: 'Học xong có được cấp chứng chỉ không?', a: 'Có, sau khi hoàn thành 80% bài giảng và bài kiểm tra cuối khóa, bạn sẽ nhận chứng chỉ điện tử từ EduSpark.' }
+        ],
+        reviews: [
+          { name: 'Đặng Minh Tú', rating: 5, date: '02/12/2026', comment: 'Giảng viên giải thích cực kỳ dễ hiểu, phần dự án thực chiến giúp mình tự tin vượt qua vòng phỏng vấn Fresher.' },
+          { name: 'Vũ Thu Trang', rating: 5, date: '28/11/2026', comment: 'Tài liệu chi tiết, code chuẩn sạch. Rất đáng tiền!' },
+          { name: 'Nguyễn Văn Hùng', rating: 4, date: '19/11/2026', comment: 'Nội dung chất lượng, mong thầy bổ sung thêm bài về Docker.' }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Thiết kế UI/UX chuyên nghiệp với Figma & Design System',
+        category: 'Thiết kế UI/UX',
+        instructorId: 2,
+        duration: '6 tuần',
+        students: 1820,
+        level: 'Cơ bản',
+        lessonsCount: 36,
+        quizzesCount: 4,
+        price: 890000,
+        originalPrice: 1350000,
+        rating: 4.8,
+        image: 'https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=800&q=80',
+        overview: 'Từ tư duy nghiên cứu người dùng (UX Research) đến thiết kế giao diện sắc nét (UI Design) và xây dựng hệ thống thành phần tái sử dụng trên Figma.',
+        outcomes: [
+          'Thành thạo Auto Layout, Components, Variants và Variables trong Figma',
+          'Biết cách phân tích hành trình người dùng và vẽ Wireframe chuẩn',
+          'Tạo Prototype tương tác mượt mà để thuyết trình với khách hàng'
+        ],
+        targetAudience: 'Người mới bắt đầu muốn theo nghề UI/UX Designer, Graphic Designer hoặc Product Manager.',
+        curriculum: [
+          {
+            section: 'Chương 1: Tư duy thiết kế sản phẩm số (Design Thinking)',
+            lessons: [
+              { title: 'UI và UX khác nhau như thế nào trong thực tế?', duration: '14:20', free: true },
+              { title: 'Nghiên cứu người dùng & Vẽ User Flow', duration: '21:10', free: false }
+            ]
+          },
+          {
+            section: 'Chương 2: Làm chủ Figma từ A đến Z',
+            lessons: [
+              { title: 'Auto Layout chuyên sâu cho giao diện Responsive', duration: '29:30', free: true },
+              { title: 'Xây dựng Design System hoàn chỉnh', duration: '34:15', free: false }
+            ]
+          }
+        ],
+        faqs: [
+          { q: 'Có cần biết vẽ tay để học UI/UX không?', a: 'Hoàn toàn không cần. Thiết kế UI/UX tập trung vào tư duy logic, bố cục và trải nghiệm người dùng.' }
+        ],
+        reviews: [
+          { name: 'Hoàng Yến Nhi', rating: 5, date: '01/12/2026', comment: 'Cô Vy dạy rất có tâm, bộ UI Kit tặng kèm cực kỳ hữu ích.' }
+        ]
+      },
+      {
+        id: 3,
+        title: 'Nhập môn Trí tuệ Nhân tạo (AI) & Ứng dụng tăng 5x hiệu suất',
+        category: 'Lập trình',
+        instructorId: 1,
+        duration: '3 tuần',
+        students: 5640,
+        level: 'Cơ bản',
+        lessonsCount: 18,
+        quizzesCount: 2,
+        price: 0,
+        originalPrice: 0,
+        rating: 4.9,
+        image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80',
+        overview: 'Khóa học miễn phí cộng đồng giúp bạn nắm vững nghệ thuật viết Prompt, tự động hóa công việc văn phòng, học tập và sáng tạo nội dung bằng công cụ AI.',
+        outcomes: [
+          'Hiểu rõ cách hoạt động của các mô hình AI tạo sinh hiện đại',
+          'Sở hữu bộ 100+ câu lệnh Prompt mẫu cho Marketing, Lập trình và Học tập',
+          'Ứng dụng AI tóm tắt tài liệu, phân tích bảng tính trong vài giây'
+        ],
+        targetAudience: 'Mọi đối tượng học sinh, sinh viên, nhân viên văn phòng và chủ doanh nghiệp.',
+        curriculum: [
+          {
+            section: 'Chương 1: Khởi đầu với AI tạo sinh',
+            lessons: [
+              { title: 'Tổng quan bức tranh AI năm 2026', duration: '11:00', free: true },
+              { title: 'Công thức 5 bước viết Prompt cho kết quả xuất sắc', duration: '19:45', free: true }
+            ]
+          }
+        ],
+        faqs: [
+          { q: 'Khóa học này có thực sự miễn phí trọn đời không?', a: 'Đúng vậy, bạn chỉ cần đăng ký tài khoản EduSpark để học miễn phí không giới hạn thời gian.' }
+        ],
+        reviews: [
+          { name: 'Lê Quang Khải', rating: 5, date: '03/12/2026', comment: 'Khóa học miễn phí nhưng giá trị kiến thức cực lớn!' }
+        ]
+      },
+      {
+        id: 4,
+        title: 'Digital Marketing Tổng thể & Chạy quảng cáo chuyển đổi cao',
+        category: 'Marketing',
+        instructorId: 3,
+        duration: '5 tuần',
+        students: 1490,
+        level: 'Trung cấp',
+        lessonsCount: 32,
+        quizzesCount: 4,
+        price: 750000,
+        originalPrice: 1200000,
+        rating: 4.7,
+        image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+        overview: 'Xây dựng chiến lược Marketing đa kênh từ Facebook Ads, TikTok Ads, Google Search đến tối ưu phễu bán hàng và đo lường ROI chính xác.',
+        outcomes: [
+          'Lập kế hoạch ngân sách và KPI Marketing bài bản',
+          'Tối ưu nội dung quảng cáo giúp giảm 30% chi phí trên mỗi đơn hàng',
+          'Đọc hiểu báo cáo Google Analytics 4 để ra quyết định'
+        ],
+        targetAudience: 'Marketer mới vào nghề, chủ shop kinh doanh online và sinh viên khối ngành kinh tế.',
+        curriculum: [
+          {
+            section: 'Chương 1: Tư duy phễu khách hàng & Chân dung mục tiêu',
+            lessons: [
+              { title: 'Xây dựng hành trình khách hàng số', duration: '16:20', free: true },
+              { title: 'Phân tích đối thủ cạnh tranh bằng công cụ số', duration: '22:00', free: false }
+            ]
+          }
+        ],
+        faqs: [
+          { q: 'Khóa học có cập nhật thuật toán quảng cáo mới nhất không?', a: 'Tất cả bài giảng đều được quay mới và cập nhật theo giao diện năm 2026.' }
+        ],
+        reviews: [
+          { name: 'Phạm Gia Bảo', rating: 5, date: '25/11/2026', comment: 'Áp dụng xong chiến dịch tháng 11 doanh số tăng rõ rệt.' }
+        ]
+      },
+      {
+        id: 5,
+        title: 'Phân tích dữ liệu kinh doanh với Python, SQL & Power BI',
+        category: 'Phân tích dữ liệu',
+        instructorId: 3,
+        duration: '7 tuần',
+        students: 1120,
+        level: 'Nâng cao',
+        lessonsCount: 40,
+        quizzesCount: 5,
+        price: 1150000,
+        originalPrice: 1690000,
+        rating: 4.8,
+        image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
+        overview: 'Biến hàng triệu dòng dữ liệu thô thành báo cáo trực quan sinh động, hỗ trợ ban lãnh đạo ra quyết định kinh doanh sắc bén.',
+        outcomes: [
+          'Truy vấn dữ liệu phức tạp với SQL chuẩn doanh nghiệp',
+          'Làm sạch và phân tích dữ liệu tự động bằng Python Pandas',
+          'Thiết kế Dashboard tương tác chuyên nghiệp trên Power BI'
+        ],
+        targetAudience: 'Chuyên viên phân tích dữ liệu (DA), Business Analyst, nhân sự tài chính - kinh doanh.',
+        curriculum: [
+          {
+            section: 'Chương 1: Tư duy dữ liệu & Truy vấn SQL',
+            lessons: [
+              { title: 'Vai trò của Data Analyst trong doanh nghiệp hiện đại', duration: '15:10', free: true },
+              { title: 'JOIN, Subquery và Window Functions trong SQL', duration: '28:40', free: false }
+            ]
+          }
+        ],
+        faqs: [
+          { q: 'Máy tính cấu hình văn phòng có chạy được Power BI không?', a: 'Máy RAM 8GB trở lên chạy mượt mà toàn bộ bài tập trong khóa học.' }
+        ],
+        reviews: []
+      },
+      {
+        id: 6,
+        title: 'Chinh phục IELTS 7.0+ Toàn diện 4 Kỹ năng trong 10 tuần',
+        category: 'Ngoại ngữ',
+        instructorId: 4,
+        duration: '10 tuần',
+        students: 2180,
+        level: 'Trung cấp',
+        lessonsCount: 54,
+        quizzesCount: 8,
+        price: 1490000,
+        originalPrice: 2100000,
+        rating: 4.9,
+        image: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=800&q=80',
+        overview: 'Lộ trình học tinh gọn, tập trung vào các chiến thuật làm bài đạt điểm cao ở cả 4 kỹ năng Nghe, Nói, Đọc, Viết kèm bộ đề dự đoán sát thực tế.',
+        outcomes: [
+          'Làm chủ cấu trúc ăn điểm Writing Task 1 & Task 2',
+          'Nâng cao tốc độ đọc hiểu Reading và bắt từ khóa Listening',
+          'Luyện phản xạ Speaking Part 1, 2, 3 tự nhiên như người bản xứ'
+        ],
+        targetAudience: 'Học sinh, sinh viên cần chứng chỉ IELTS xét tuyển, tốt nghiệp hoặc du học.',
+        curriculum: [
+          {
+            section: 'Chương 1: Chiến thuật Reading & Listening Band 7.5+',
+            lessons: [
+              { title: 'Kỹ thuật Skimming, Scanning và xử lý dạng True/False/Not Given', duration: '23:15', free: true },
+              { title: 'Cách nghe bắt ý chính và tránh bẫy trong Listening', duration: '20:40', free: false }
+            ]
+          }
+        ],
+        faqs: [
+          { q: 'Trình độ đầu vào bao nhiêu thì nên học khóa này?', a: 'Phù hợp nhất cho các bạn đã có nền tảng khoảng 5.0 - 5.5 IELTS.' }
+        ],
+        reviews: [
+          { name: 'Trần Khánh Huyền', rating: 5, date: '04/12/2026', comment: 'Mình vừa thi đạt 7.5 Overall nhờ bộ khung Writing của cô Lan Anh!' }
+        ]
+      },
+      {
+        id: 7,
+        title: 'Nhiếp ảnh Chân dung & Chỉnh màu Lightroom chuyên sâu',
+        category: 'Nhiếp ảnh',
+        instructorId: 2,
+        duration: '4 tuần',
+        students: 930,
+        level: 'Cơ bản',
+        lessonsCount: 22,
+        quizzesCount: 2,
+        price: 0,
+        originalPrice: 490000,
+        rating: 4.6,
+        image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80',
+        overview: 'Học cách làm chủ ánh sáng tự nhiên, bố cục khung hình và blend màu điện ảnh trên Adobe Lightroom dành cho cả máy ảnh lẫn điện thoại.',
+        outcomes: [
+          'Hiểu rõ tam giác phơi sáng: Khẩu độ, Tốc độ, ISO',
+          'Tự tạo Preset màu mang phong cách cá nhân trên Lightroom'
+        ],
+        targetAudience: 'Người yêu thích nhiếp ảnh, Content Creator và các bạn trẻ muốn chụp ảnh đẹp hơn.',
+        curriculum: [
+          {
+            section: 'Chương 1: Làm chủ ánh sáng và bố cục',
+            lessons: [
+              { title: 'Quy tắc 1/3 và đường dẫn thị giác trong chân dung', duration: '17:00', free: true }
+            ]
+          }
+        ],
+        faqs: [],
+        reviews: []
+      },
+      {
+        id: 8,
+        title: 'Kỹ năng Giao tiếp, Thuyết trình & Lãnh đạo đội nhóm',
+        category: 'Kỹ năng mềm',
+        instructorId: 4,
+        duration: '4 tuần',
+        students: 1670,
+        level: 'Cơ bản',
+        lessonsCount: 20,
+        quizzesCount: 3,
+        price: 490000,
+        originalPrice: 790000,
+        rating: 4.8,
+        image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80',
+        overview: 'Vượt qua nỗi sợ nói trước đám đông, trình bày ý tưởng thuyết phục và xây dựng sự tin tưởng trong môi trường làm việc chuyên nghiệp.',
+        outcomes: [
+          'Cấu trúc bài thuyết trình lôi cuốn theo mô hình kể chuyện (Storytelling)',
+          'Kỹ thuật lắng nghe chủ động và đàm phán win-win'
+        ],
+        targetAudience: 'Sinh viên sắp ra trường, nhân viên văn phòng và quản lý cấp trung.',
+        curriculum: [
+          {
+            section: 'Chương 1: Tự tin làm chủ sân khấu',
+            lessons: [
+              { title: 'Kiểm soát ngôn ngữ cơ thể và giọng nói', duration: '15:30', free: true }
+            ]
+          }
+        ],
+        faqs: [],
+        reviews: []
+      }
+    ];
+
+    const BLOGS = [
+      {
+        id: 1,
+        title: 'Lộ trình tự học lập trình Web từ con số 0 hiệu quả nhất năm 2026',
+        category: 'Lập trình',
+        author: 'ThS. Nguyễn Hoàng Minh',
+        date: '04 Thg 12, 2026',
+        tags: ['Lập trình', 'React', 'Lộ trình học'],
+        image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80',
+        excerpt: 'Khám phá từng bước học HTML, CSS, JavaScript đến React và Node.js giúp bạn rút ngắn 50% thời gian đi làm thực tế.',
+        content: [
+          'Ngành lập trình Web trong năm 2026 tiếp tục chứng kiến nhu cầu nhân lực chất lượng cao mạnh mẽ. Tuy nhiên, rất nhiều người mới bắt đầu thường rơi vào tình trạng "học lan man" vì có quá nhiều công nghệ mới ra đời mỗi ngày.',
+          'Bí quyết quan trọng nhất là xây dựng nền tảng vững chắc thay vì chạy theo xu hướng. Hãy dành 4 tuần đầu tiên làm chủ HTML ngữ nghĩa, CSS Flexbox/Grid và tư duy JavaScript ES6+ trước khi chạm vào bất kỳ Framework nào.',
+          'Sau khi đã hiểu cách trình duyệt hoạt động, việc tiếp cận React kết hợp TypeScript và Tailwind CSS sẽ trở nên vô cùng tự nhiên. Đừng quên nguyên tắc 70/30: dành 30% thời gian xem bài giảng và 70% thời gian tự tay gõ code làm dự án thực tế.'
+        ],
+        quote: 'Không có con đường tắt để trở thành lập trình viên giỏi, nhưng một lộ trình đúng đắn sẽ giúp bạn không bao giờ đi lạc đường.',
+        comments: [
+          {
+            id: 101,
+            name: 'Nguyễn Đức Anh',
+            date: '04/12/2026',
+            text: 'Bài viết rất rõ ràng! Mình đang ở giai đoạn học JavaScript, sẽ áp dụng ngay nguyên tắc 70/30 của thầy.',
+            replies: [
+              { name: 'ThS. Nguyễn Hoàng Minh', date: '04/12/2026', text: 'Chúc bạn học tốt nhé! Hãy thử tự làm một ứng dụng quản lý công việc nhỏ bằng JS thuần trước khi sang React.' }
+            ]
+          },
+          {
+            id: 102,
+            name: 'Trần Mai Phương',
+            date: '05/12/2026',
+            text: 'Cảm ơn EduSpark đã chia sẻ lộ trình cực kỳ dễ áp dụng cho người trái ngành.'
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: '5 nguyên tắc vàng trong thiết kế UI/UX giúp tăng tỷ lệ giữ chân người dùng',
+        category: 'Thiết kế UI/UX',
+        author: 'Lê Thảo Vy',
+        date: '01 Thg 12, 2026',
+        tags: ['UI/UX', 'Figma', 'Thiết kế'],
+        image: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=900&q=80',
+        excerpt: 'Một giao diện đẹp thôi là chưa đủ. Hãy tìm hiểu cách phân cấp thị giác, khoảng trắng và tính nhất quán tạo nên sản phẩm xuất sắc.',
+        content: [
+          'Người dùng chỉ mất chưa đầy 3 giây để đánh giá mức độ uy tín của một trang web hay ứng dụng di động. Một thiết kế UI/UX tốt không chỉ làm hài lòng đôi mắt mà còn dẫn dắt người dùng hoàn thành mục tiêu mà không cần suy nghĩ nhiều.',
+          'Nguyên tắc đầu tiên là Phân cấp thị giác (Visual Hierarchy): Hãy sử dụng kích thước chữ, độ đậm và màu sắc tương phản để làm nổi bật nút hành động chính (CTA) và thông tin quan trọng nhất.',
+          'Thứ hai, đừng ngại sử dụng Khoảng trắng (Whitespace). Khoảng trắng không phải là không gian lãng phí mà chính là "không khí" giúp giao diện trở nên sang trọng, thoáng đãng và dễ đọc hơn trên mọi kích thước màn hình.'
+        ],
+        quote: 'Thiết kế tốt là thiết kế ít nhất có thể — tập trung tối đa vào giá trị cốt lõi cho người dùng.',
+        comments: [
+          { id: 201, name: 'Lý Minh Khôi', date: '02/12/2026', text: 'Rất thích phần nói về khoảng trắng, trước đây mình hay nhồi nhét quá nhiều chữ lên một màn hình.', replies: [] }
+        ]
+      },
+      {
+        id: 3,
+        title: 'Cách ứng dụng AI để học ngoại ngữ và luyện thi IELTS hiệu quả gấp đôi',
+        category: 'Ngoại ngữ',
+        author: 'Phạm Lan Anh',
+        date: '27 Thg 11, 2026',
+        tags: ['IELTS', 'AI', 'Học tập'],
+        image: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80',
+        excerpt: 'Biến AI thành gia sư luyện nói 24/7 và người chấm chữa bài viết IELTS Writing chi tiết theo từng tiêu chí chấm điểm.',
+        content: [
+          'Nhiều bạn tự học IELTS gặp khó khăn lớn nhất ở hai kỹ năng Speaking và Writing vì không có người sửa lỗi kịp thời. Với sự hỗ trợ của các công cụ AI hiện đại, rào cản này đã hoàn toàn được xóa bỏ.',
+          'Bạn có thể yêu cầu AI đóng vai giám khảo IELTS, đặt câu hỏi theo chủ đề Part 2 và chấm điểm bài viết của bạn dựa trên 4 tiêu chí: Task Response, Coherence & Cohesion, Lexical Resource và Grammatical Range.',
+          'Tuy nhiên, hãy nhớ rằng AI chỉ là công cụ hỗ trợ. Việc luyện tập đều đặn mỗi ngày 30 phút và ghi chép lại các lỗi sai thường gặp mới là yếu tố quyết định giúp bạn bứt phá band điểm.'
+        ],
+        quote: 'Công nghệ không thay thế sự nỗ lực, nhưng công nghệ giúp mỗi giờ học của bạn mang lại kết quả vượt trội.',
+        comments: []
+      },
+      {
+        id: 4,
+        title: 'Xu hướng Digital Marketing 2026: Video ngắn và Cá nhân hóa trải nghiệm',
+        category: 'Marketing',
+        author: 'Trần Quốc Bảo',
+        date: '22 Thg 11, 2026',
+        tags: ['Marketing', 'Kinh doanh', 'Xu hướng'],
+        image: 'https://images.unsplash.com/photo-1533750349788-05617a8c28d7?auto=format&fit=crop&w=900&q=80',
+        excerpt: 'Những thay đổi quan trọng trong hành vi mua sắm trực tuyến và cách doanh nghiệp tối ưu nội dung để chinh phục khách hàng Gen Z.',
+        content: [
+          'Khách hàng ngày nay ngày càng thông minh và ít kiên nhẫn hơn với các mẫu quảng cáo bán hàng lộ liễu. Nội dung mang tính giáo dục, giải trí ngắn gọn dưới 60 giây đang thống trị tỷ lệ chuyển đổi.',
+          'Bên cạnh đó, việc khai thác dữ liệu khách hàng để gửi thông điệp đúng người, đúng thời điểm giúp tăng tỷ lệ quay lại mua hàng lên đến 45%.'
+        ],
+        quote: 'Marketing xuất sắc không còn là nói về sản phẩm bạn làm ra, mà là câu chuyện bạn kể cùng khách hàng.',
+        comments: []
+      }
+    ];
+
+    const GLOBAL_FAQS = [
+      { group: 'Tài khoản', q: 'Làm thế nào để tạo tài khoản học trên EduSpark?', a: 'Bạn chỉ cần nhấn nút "Đăng nhập / Đăng ký" ở góc trên bên phải, điền Email, Tên hiển thị và Mật khẩu là có thể bắt đầu học ngay lập tức.' },
+      { group: 'Tài khoản', q: 'Tôi quên mật khẩu thì phải lấy lại bằng cách nào?', a: 'Tại trang Đăng nhập, hãy bấm vào liên kết "Quên mật khẩu?", nhập email đã đăng ký để hệ thống gửi đường dẫn đặt lại mật khẩu mới.' },
+      { group: 'Khóa học', q: 'Sau khi đăng ký, tôi được truy cập khóa học trong bao lâu?', a: 'Tất cả các khóa học trên EduSpark đều có quyền truy cập trọn đời. Bạn có thể học đi học lại bất cứ lúc nào trên máy tính hoặc điện thoại.' },
+      { group: 'Khóa học', q: 'Tôi có thể học thử trước khi mua khóa học không?', a: 'Có! Hầu hết các khóa học đều mở miễn phí các bài giảng đầu tiên với nút "Học thử" trong mục Chương trình học để bạn đánh giá chất lượng.' },
+      { group: 'Khóa học', q: 'Hoàn thành khóa học tôi có nhận được chứng chỉ không?', a: 'Có. Khi hoàn thành ít nhất 80% tiến độ và vượt qua bài kiểm tra cuối khóa, EduSpark sẽ cấp chứng chỉ điện tử có mã xác thực.' },
+      { group: 'Thanh toán', q: 'EduSpark hỗ trợ những hình thức thanh toán nào?', a: 'Chúng tôi hỗ trợ chuyển khoản QR Banking 24/7, ví điện tử MoMo, ZaloPay và thẻ thanh toán quốc tế Visa/Mastercard.' },
+      { group: 'Thanh toán', q: 'Chính sách hoàn tiền của EduSpark như thế nào?', a: 'Nếu bạn không hài lòng về chất lượng khóa học, EduSpark cam kết hoàn tiền 100% trong vòng 7 ngày kể từ ngày đăng ký (áp dụng khi chưa học quá 30% nội dung).' },
+      { group: 'Khóa học', q: 'Trong quá trình học có giảng viên hỗ trợ giải đáp không?', a: 'Mỗi khóa học đều có khu vực thảo luận và nhóm cộng đồng riêng nơi giảng viên và trợ giảng phản hồi câu hỏi trong vòng 24 giờ.' }
+    ];
+
+    // =========================================================================
+    // 2. TRẠNG THÁI ỨNG DỤNG (SPA STATE)
+    // =========================================================================
+    const State = {
+      view: 'home', // home | courses | course-single | blog | blog-single | contact | faqs | 404 | auth
+      user: null,   // { name, email }
+      enrolledCourseIds: [3],
+
+      // Course Listing State
+      courseViewMode: 'grid', // grid | list
+      courseSearch: '',
+      courseSort: 'newest',
+      coursePage: 1,
+      courseFilters: {
+        categories: [],
+        instructors: [],
+        price: 'all', // all | free | paid
+        rating: 0,
+        level: 'all'
+      },
+
+      // Course Single State
+      selectedCourseId: 1,
+      courseTab: 'overview', // overview | curriculum | instructor | faqs | reviews
+      openCurriculumIdx: 0,
+      openCourseFaqIdx: 0,
+
+      // Blog Listing & Single State
+      blogViewMode: 'grid',
+      blogSearch: '',
+      blogCategory: 'all',
+      blogTag: 'all',
+      blogPage: 1,
+      selectedBlogId: 1,
+
+      // Global FAQs State
+      faqGroup: 'Tất cả',
+      openGlobalFaqIdx: 0
+    };
+
+    // =========================================================================
+    // 3. TIỆN ÍCH UI (TOAST, MODAL, HEADER, NAVIGATION)
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-primary-700 text-white',
+        warning: 'bg-amber-500 text-slate-900'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        info: 'fa-circle-info',
+        warning: 'fa-triangle-exclamation'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl text-sm font-medium ${styles[type] || styles.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span class="flex-1">${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(-20px)';
+        el.style.transition = 'all 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function openModal(html, maxWidth = 'max-w-lg') {
+      const overlay = document.getElementById('modalOverlay');
+      const box = document.getElementById('modalBox');
+      box.className = `bg-white rounded-2xl shadow-2xl w-full ${maxWidth} overflow-hidden my-8 fade-in`;
+      box.innerHTML = html;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modalOverlay') closeModal();
+    });
+
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('backToTopBtn');
+      if (window.scrollY > 350) {
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+      } else {
+        btn.classList.add('hidden');
+        btn.classList.remove('flex');
+      }
+    });
+
+    function toggleQuickSearch() {
+      const bar = document.getElementById('quickSearchBar');
+      bar.classList.toggle('hidden');
+      if (!bar.classList.contains('hidden')) {
+        document.getElementById('quickSearchInput').focus();
+      }
+    }
+
+    function handleQuickSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById('quickSearchInput').value.trim();
+      State.courseSearch = q;
+      State.coursePage = 1;
+      document.getElementById('quickSearchBar').classList.add('hidden');
+      navigate('courses');
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    function navigate(view, params = {}) {
+      State.view = view;
+      if (params.courseId) {
+        State.selectedCourseId = params.courseId;
+        State.courseTab = 'overview';
+      }
+      if (params.blogId) {
+        State.selectedBlogId = params.blogId;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function filterByCategory(catName) {
+      State.courseFilters.categories = [catName];
+      State.courseSearch = '';
+      State.coursePage = 1;
+      navigate('courses');
+    }
+
+    function renderHeaderControls() {
+      const nav = document.getElementById('desktopNav');
+      const isSubPage = ['contact', 'faqs', '404'].includes(State.view);
+      const linkCls = (active) => `px-4 py-2 rounded-xl text-sm font-semibold transition ${active ? 'bg-primary-50 text-primary-700' : 'text-slate-600 hover:text-primary-600 hover:bg-slate-50'}`;
+
+      nav.innerHTML = `
+        <button onclick="navigate('home')" class="${linkCls(State.view === 'home')}">Trang chủ</button>
+        <button onclick="navigate('courses')" class="${linkCls(State.view === 'courses' || State.view === 'course-single')}">Khóa học</button>
+        <button onclick="navigate('blog')" class="${linkCls(State.view === 'blog' || State.view === 'blog-single')}">Blog</button>
+        <div class="relative group">
+          <button class="${linkCls(isSubPage)} flex items-center gap-1.5">
+            <span>Trang phụ</span> <i class="fa-solid fa-chevron-down text-[10px]"></i>
+          </button>
+          <div class="absolute left-0 top-full pt-2 w-52 hidden group-hover:block z-50">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-2 space-y-1">
+              <button onclick="navigate('contact')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-primary-50 hover:text-primary-700 flex items-center gap-2.5">
+                <i class="fa-regular fa-envelope text-primary-500 w-4"></i> Liên hệ
+              </button>
+              <button onclick="navigate('faqs')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-primary-50 hover:text-primary-700 flex items-center gap-2.5">
+                <i class="fa-regular fa-circle-question text-emerald-500 w-4"></i> Câu hỏi thường gặp
+              </button>
+              <button onclick="navigate('404')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-primary-50 hover:text-primary-700 flex items-center gap-2.5">
+                <i class="fa-solid fa-triangle-exclamation text-rose-500 w-4"></i> Trang lỗi 404
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const authArea = document.getElementById('headerAuthArea');
+      if (State.user) {
+        authArea.innerHTML = `
+          <div class="flex items-center gap-2 pl-2.5 pr-3 py-1.5 rounded-xl bg-primary-50 border border-primary-100">
+            <div class="w-7 h-7 rounded-lg bg-primary-600 text-white text-xs font-bold flex items-center justify-center">${State.user.name.charAt(0).toUpperCase()}</div>
+            <span class="text-sm font-semibold text-primary-900 hidden sm:inline max-w-[120px] truncate">${State.user.name}</span>
+          </div>
+          <button onclick="handleLogout()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition" title="Đăng xuất">
+            <i class="fa-solid fa-right-from-bracket sm:mr-1"></i><span class="hidden sm:inline">Đăng xuất</span>
+          </button>
+        `;
+      } else {
+        authArea.innerHTML = `
+          <button onclick="navigate('auth')" class="px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-primary-600/20 transition">
+            Đăng nhập / Đăng ký
+          </button>
+        `;
+      }
+    }
+
+    function handleLogout() {
+      State.user = null;
+      showToast('Bạn đã đăng xuất khỏi tài khoản EduSpark.', 'info');
+      render();
+    }
+
+    // =========================================================================
+    // 4. BỘ ĐIỀU PHỐI RENDER CHÍNH
+    // =========================================================================
+    function render() {
+      renderHeaderControls();
+      const app = document.getElementById('app');
+      let html = '';
+      switch (State.view) {
+        case 'home': html = renderHomePage(); break;
+        case 'courses': html = renderCourseListingPage(); break;
+        case 'course-single': html = renderCourseSinglePage(); break;
+        case 'blog': html = renderBlogListingPage(); break;
+        case 'blog-single': html = renderBlogSinglePage(); break;
+        case 'contact': html = renderContactPage(); break;
+        case 'faqs': html = renderFaqsPage(); break;
+        case '404': html = renderErrorPage(); break;
+        case 'auth': html = renderAuthPage(); break;
+        default: html = renderErrorPage();
+      }
+      app.innerHTML = `<div class="fade-in">${html}</div>`;
+    }
+
+    // Breadcrumb Helper
+    function renderBreadcrumb(items) {
+      return `
+        <div class="bg-white border-b border-slate-200/80">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center gap-2 text-xs sm:text-sm text-slate-500 overflow-x-auto whitespace-nowrap">
+            ${items.map((item, idx) => {
+              const isLast = idx === items.length - 1;
+              return `${idx > 0 ? '<i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>' : ''}
+                ${isLast ? `<span class="font-semibold text-primary-700">${item.label}</span>` : `<button onclick="${item.action}" class="hover:text-primary-600 transition">${item.label}</button>`}`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. TRANG 1: TRANG CHỦ (HOME PAGE)
+    // =========================================================================
+    function renderHomePage() {
+      const featured = COURSES.slice(0, 6);
+      const latestBlogs = BLOGS.slice(0, 3);
+      const feedbacks = [
+        { name: 'Nguyễn Minh Quân', role: 'Frontend Developer tại FPT', text: 'Nhờ lộ trình React & TypeScript trên EduSpark, mình đã tự tin ứng tuyển và nhận được offer ngay trong tháng đầu tiên.', rating: 5 },
+        { name: 'Trần Thảo Linh', role: 'Product Designer', text: 'Giao diện học tập cực kỳ mượt mà, bài giảng cô Vy chia sẻ rất sát thực tế doanh nghiệp chứ không hề lý thuyết suông.', rating: 5 },
+        { name: 'Lê Hoàng Phúc', role: 'Chủ shop thời trang', text: 'Khóa học Digital Marketing giúp mình tự tối ưu ngân sách quảng cáo, tiết kiệm gần 40% chi phí mỗi tháng.', rating: 5 },
+        { name: 'Phạm Bảo Ngọc', role: 'Sinh viên ĐH Ngoại Thương', text: 'Mình rất thích khóa IELTS 7.0+ và các bài viết Blog miễn phí. Giảng viên phản hồi câu hỏi siêu nhanh và tận tâm.', rating: 5 }
+      ];
+
+      return `
+        <!-- 1. HERO SECTION (Gradient Indigo-Slate + Thanh tìm kiếm trực tiếp + Thẻ thống kê nổi) -->
+        <section class="relative bg-gradient-to-br from-slate-900 via-primary-900 to-primary-700 text-white overflow-hidden">
+          <div class="absolute inset-0 opacity-15" style="background-image: radial-gradient(#a5b4fc 1px, transparent 1px); background-size: 28px 28px;"></div>
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-7 space-y-6">
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur text-emerald-300 text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Nền tảng học trực tuyến thế hệ mới 2026
+              </div>
+              <h1 class="font-display text-3xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.15] tracking-tight">
+                Nâng tầm kỹ năng cùng <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-teal-200">khóa học trực tuyến</span>
+              </h1>
+              <p class="text-primary-100 text-base sm:text-lg max-w-2xl leading-relaxed">
+                Khám phá hơn 950+ khóa học thực chiến về Lập trình, Thiết kế UI/UX, Marketing và Ngoại ngữ từ các chuyên gia hàng đầu Việt Nam.
+              </p>
+
+              <!-- Direct Hero Search Bar -->
+              <form onsubmit="handleHeroSearch(event)" class="bg-white p-2 rounded-2xl shadow-2xl flex flex-col sm:flex-row gap-2 max-w-xl">
+                <div class="relative flex-1">
+                  <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                  <input type="text" id="heroSearchInput" placeholder="Bạn muốn học kỹ năng gì hôm nay?" class="w-full pl-11 pr-4 py-3 rounded-xl text-slate-800 text-sm outline-none">
+                </div>
+                <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition shadow-md shadow-emerald-500/30 shrink-0">
+                  Tìm khóa học
+                </button>
+              </form>
+
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button onclick="navigate('courses')" class="px-6 py-3.5 rounded-2xl bg-primary-600 hover:bg-primary-500 text-white font-bold text-sm shadow-lg shadow-primary-900/40 transition flex items-center gap-2">
+                  <span>Khám phá khóa học</span> <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <button onclick="navigate('contact')" class="px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm backdrop-blur transition">
+                  Trở thành giảng viên
+                </button>
+              </div>
+            </div>
+
+            <!-- Hero Visual + Floating Stat Cards -->
+            <div class="lg:col-span-5 relative">
+              <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white/15">
+                <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80" alt="Học viên EduSpark" onerror="${imgFallback('EduSpark Learning')}" class="w-full h-[380px] object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
+              </div>
+              <!-- Floating Card 1 -->
+              <div class="glass-card text-slate-900 rounded-2xl p-4 shadow-xl border border-white/60 absolute -bottom-5 -left-4 sm:-left-6 flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-xl shadow-md">
+                  <i class="fa-solid fa-user-graduate"></i>
+                </div>
+                <div>
+                  <p class="font-display text-xl font-extrabold text-slate-900">32,500+</p>
+                  <p class="text-xs font-medium text-slate-600">Học viên đang theo học</p>
+                </div>
+              </div>
+              <!-- Floating Card 2 -->
+              <div class="glass-card text-slate-900 rounded-2xl px-4 py-3 shadow-xl border border-white/60 absolute top-5 -right-3 sm:-right-5 flex items-center gap-2.5">
+                <div class="text-amber-400 text-lg"><i class="fa-solid fa-star"></i></div>
+                <div>
+                  <p class="text-sm font-extrabold text-slate-900">4.9 / 5.0</p>
+                  <p class="text-[11px] text-slate-500">Đánh giá hài lòng</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. TOP CATEGORIES (8 Danh mục) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Chủ đề đa dạng</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Danh mục phổ biến</h2>
+            </div>
+            <button onclick="navigate('courses')" class="px-4 py-2 rounded-xl border border-slate-200 hover:border-primary-500 text-sm font-semibold text-slate-700 hover:text-primary-600 transition">
+              Tất cả danh mục →
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5">
+            ${CATEGORIES.map(cat => `
+              <button onclick="filterByCategory('${cat.name}')" class="bg-white rounded-2xl p-5 border border-slate-200/80 hover:border-primary-400 hover:shadow-lg hover:-translate-y-1 transition text-center group flex flex-col items-center">
+                <div class="w-14 h-14 rounded-2xl ${cat.color} flex items-center justify-center text-2xl mb-3.5 group-hover:scale-110 transition">
+                  <i class="fa-solid ${cat.icon}"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base group-hover:text-primary-700 transition">${cat.name}</h3>
+                <p class="text-xs text-slate-500 mt-1">${cat.count} khóa học</p>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- 3. FEATURED COURSES (6 Khóa học nổi bật) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-primary-600">Được yêu thích nhất</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Khóa học nổi bật</h2>
+            </div>
+            <button onclick="navigate('courses')" class="px-4 py-2 rounded-xl bg-primary-50 hover:bg-primary-100 text-sm font-semibold text-primary-700 transition">
+              Xem tất cả khóa học →
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${featured.map(c => renderCourseCardGrid(c)).join('')}
+          </div>
+        </section>
+
+        <!-- 4. BANNER QUẢNG BÁ 1 (Lộ trình học thông minh tích hợp AI) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20">
+          <div class="rounded-3xl bg-gradient-to-r from-emerald-600 via-teal-600 to-primary-700 p-8 sm:p-12 text-white shadow-xl relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
+            <div class="max-w-xl space-y-4 relative z-10">
+              <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider">Công nghệ mới</span>
+              <h2 class="font-display text-2xl sm:text-4xl font-extrabold leading-tight">Lộ trình học thông minh tích hợp AI</h2>
+              <p class="text-emerald-50 text-sm sm:text-base leading-relaxed">
+                Hệ thống tự động phân tích trình độ đầu vào, gợi ý bài giảng phù hợp và nhắc nhở lịch học cá nhân hóa giúp bạn hoàn thành mục tiêu nhanh gấp 2 lần.
+              </p>
+              <button onclick="navigate('courses')" class="px-6 py-3 rounded-xl bg-white text-primary-800 hover:bg-slate-100 font-bold text-sm shadow-md transition">
+                Trải nghiệm ngay
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 shrink-0 relative z-10">
+              <div class="bg-white/15 backdrop-blur rounded-2xl p-4 text-center border border-white/20">
+                <i class="fa-solid fa-robot text-2xl text-emerald-200 mb-2"></i>
+                <p class="text-xs font-bold">Trợ lý AI 24/7</p>
+              </div>
+              <div class="bg-white/15 backdrop-blur rounded-2xl p-4 text-center border border-white/20">
+                <i class="fa-solid fa-route text-2xl text-emerald-200 mb-2"></i>
+                <p class="text-xs font-bold">Lộ trình riêng</p>
+              </div>
+              <div class="bg-white/15 backdrop-blur rounded-2xl p-4 text-center border border-white/20">
+                <i class="fa-solid fa-award text-2xl text-emerald-200 mb-2"></i>
+                <p class="text-xs font-bold">Chứng chỉ số</p>
+              </div>
+              <div class="bg-white/15 backdrop-blur rounded-2xl p-4 text-center border border-white/20">
+                <i class="fa-solid fa-bolt text-2xl text-emerald-200 mb-2"></i>
+                <p class="text-xs font-bold">Chấm bài tức thì</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. 4 THẺ KPI THỐNG KÊ -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            ${[
+              { num: '32K+', label: 'Học viên tích cực', icon: 'fa-users', color: 'text-primary-600' },
+              { num: '950+', label: 'Khóa học chất lượng', icon: 'fa-book-open', color: 'text-emerald-600' },
+              { num: '180+', label: 'Giảng viên chuyên gia', icon: 'fa-chalkboard-user', color: 'text-indigo-600' },
+              { num: '99%', label: 'Tỷ lệ hài lòng', icon: 'fa-heart', color: 'text-teal-600' }
+            ].map(k => `
+              <div class="bg-white rounded-2xl p-6 border border-slate-200/80 text-center shadow-sm hover:shadow-md transition">
+                <i class="fa-solid ${k.icon} text-2xl ${k.color} mb-2"></i>
+                <div class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900">${k.num}</div>
+                <p class="text-xs sm:text-sm font-medium text-slate-500 mt-1">${k.label}</p>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- 6. KHỐI LỢI ÍCH (Grow Your Skill - 2 cột) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-sm">
+            <div class="lg:col-span-6">
+              <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=80" alt="Phát triển kỹ năng cùng EduSpark" onerror="${imgFallback('Grow Your Skill')}" class="w-full h-80 sm:h-96 object-cover rounded-2xl shadow-md">
+            </div>
+            <div class="lg:col-span-6 space-y-5">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Vì sao chọn EduSpark?</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">Phát triển sự nghiệp vững chắc cùng phương pháp học thực chiến</h2>
+              <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                Chúng tôi thiết kế từng bài giảng ngắn gọn, tập trung vào kỹ năng doanh nghiệp cần nhất để bạn áp dụng ngay vào công việc hàng ngày.
+              </p>
+              <ul class="space-y-3 pt-1">
+                ${[
+                  'Chứng chỉ hoàn thành được công nhận rộng rãi',
+                  'Học linh hoạt mọi lúc mọi nơi trên mọi thiết bị',
+                  'Dự án thực chiến 100% bám sát yêu cầu tuyển dụng',
+                  'Giảng viên và cộng đồng hỗ trợ giải đáp 1-1 tận tâm'
+                ].map(item => `
+                  <li class="flex items-center gap-3 text-sm font-medium text-slate-800">
+                    <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-check"></i></span>
+                    <span>${item}</span>
+                  </li>
+                `).join('')}
+              </ul>
+              <div class="pt-2">
+                <button onclick="navigate('courses')" class="px-6 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm shadow-md transition">
+                  Khám phá lộ trình học
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. BANNER QUẢNG BÁ 2 (Gói hội viên EduSpark Pro) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20">
+          <div class="rounded-3xl bg-slate-900 text-white p-8 sm:p-12 text-center relative overflow-hidden shadow-xl">
+            <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-primary-600/30 blur-3xl"></div>
+            <div class="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-emerald-500/20 blur-3xl"></div>
+            <div class="relative z-10 max-w-2xl mx-auto space-y-4">
+              <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-500/30">EDUSPARK PRO MEMBERSHIP</span>
+              <h2 class="font-display text-2xl sm:text-4xl font-extrabold">Học không giới hạn toàn bộ 950+ khóa học chỉ từ 199.000đ/tháng</h2>
+              <p class="text-slate-300 text-sm sm:text-base">Mở khóa toàn bộ kho tài liệu cao cấp, dự án mẫu và chứng chỉ chuyên môn không giới hạn.</p>
+              <div class="pt-2">
+                <button onclick="navigate('auth')" class="px-7 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/30 transition">
+                  Đăng ký gói EduSpark Pro
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. ĐÁNH GIÁ TỪ HỌC VIÊN (4 thẻ) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20">
+          <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="text-xs font-bold uppercase tracking-wider text-primary-600">Cảm nhận thực tế</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Đánh giá từ học viên</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            ${feedbacks.map(f => `
+              <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="text-primary-200 text-3xl mb-3"><i class="fa-solid fa-quote-left"></i></div>
+                  <p class="text-sm text-slate-600 leading-relaxed mb-4">"${f.text}"</p>
+                </div>
+                <div class="pt-4 border-t border-slate-100">
+                  <div class="text-amber-400 text-xs mb-1.5">${'<i class="fa-solid fa-star"></i>'.repeat(f.rating)}</div>
+                  <h4 class="font-bold text-slate-900 text-sm">${f.name}</h4>
+                  <p class="text-xs text-slate-500">${f.role}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- 9. BANNER CTA (Sẵn sàng bắt đầu cùng EduSpark?) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
+          <div class="rounded-3xl bg-gradient-to-r from-primary-50 via-indigo-50 to-emerald-50 border border-primary-100 p-7 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-white shadow-md flex items-center justify-center text-primary-600 text-2xl shrink-0">
+                <i class="fa-solid fa-graduation-cap"></i>
+              </div>
+              <div>
+                <h3 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">Sẵn sàng bắt đầu cùng EduSpark?</h3>
+                <p class="text-sm text-slate-600 mt-1">Tham gia cộng đồng hơn 32.000 học viên và giảng viên ngay hôm nay.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-3 shrink-0">
+              <button onclick="navigate('courses')" class="px-5 py-3 rounded-xl border-2 border-primary-600 text-primary-700 hover:bg-primary-600 hover:text-white font-bold text-sm transition">
+                Tôi là Học viên
+              </button>
+              <button onclick="navigate('contact')" class="px-5 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm shadow-md transition">
+                Trở thành Giảng viên
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. BÀI VIẾT MỚI NHẤT (3 thẻ Blog) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Kiến thức & Chia sẻ</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Bài viết mới nhất</h2>
+            </div>
+            <button onclick="navigate('blog')" class="px-4 py-2 rounded-xl border border-slate-200 hover:border-primary-500 text-sm font-semibold text-slate-700 hover:text-primary-600 transition">
+              Xem tất cả bài viết →
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            ${latestBlogs.map(b => renderBlogCardGrid(b)).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function handleHeroSearch(e) {
+      e.preventDefault();
+      State.courseSearch = document.getElementById('heroSearchInput').value.trim();
+      State.coursePage = 1;
+      navigate('courses');
+    }
+
+    // =========================================================================
+    // 6. COMPONENT THẺ KHÓA HỌC (GRID & LIST)
+    // =========================================================================
+    function renderCourseCardGrid(c) {
+      const inst = INSTRUCTORS.find(i => i.id === c.instructorId);
+      return `
+        <div onclick="navigate('course-single', {courseId: ${c.id}})" class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 cursor-pointer flex flex-col group">
+          <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
+            <img src="${c.image}" alt="${c.title}" onerror="${imgFallback(c.category)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-xl bg-slate-900/75 backdrop-blur text-white text-xs font-semibold">${c.category}</span>
+            ${c.price === 0 ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-xl bg-emerald-500 text-white text-xs font-bold shadow">Miễn phí</span>` : ''}
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <p class="text-xs text-slate-500 mb-1.5">Giảng viên: <span class="font-semibold text-slate-700">${inst.name}</span></p>
+            <h3 class="font-bold text-slate-900 text-base leading-snug line-clamp-2 group-hover:text-primary-600 transition mb-3">${c.title}</h3>
+            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-auto pb-4">
+              <span><i class="fa-regular fa-clock text-primary-500 mr-1"></i>${c.duration}</span>
+              <span><i class="fa-solid fa-user-group text-emerald-500 mr-1"></i>${c.students.toLocaleString('vi-VN')}</span>
+              <span class="text-amber-500 font-bold"><i class="fa-solid fa-star mr-0.5"></i>${c.rating}</span>
+            </div>
+            <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between">
+              <div>
+                <span class="font-display font-extrabold text-base ${c.price === 0 ? 'text-emerald-600' : 'text-primary-700'}">${formatVND(c.price)}</span>
+                ${c.originalPrice > c.price ? `<span class="text-xs text-slate-400 line-through ml-1.5">${formatVND(c.originalPrice)}</span>` : ''}
+              </div>
+              <span class="text-xs font-bold text-primary-600 group-hover:translate-x-1 transition">Xem chi tiết →</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCourseCardList(c) {
+      const inst = INSTRUCTORS.find(i => i.id === c.instructorId);
+      return `
+        <div onclick="navigate('course-single', {courseId: ${c.id}})" class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-lg transition cursor-pointer flex flex-col sm:flex-row group">
+          <div class="relative sm:w-64 shrink-0 aspect-[16/10] sm:aspect-auto overflow-hidden bg-slate-100">
+            <img src="${c.image}" alt="${c.title}" onerror="${imgFallback(c.category)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-xl bg-slate-900/75 text-white text-xs font-semibold">${c.category}</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-xs text-slate-500 mb-1">Giảng viên: <span class="font-semibold text-slate-700">${inst.name}</span></p>
+              <h3 class="font-bold text-slate-900 text-lg group-hover:text-primary-600 transition mb-2">${c.title}</h3>
+              <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 mb-3">
+                <span><i class="fa-regular fa-clock text-primary-500 mr-1"></i>${c.duration}</span>
+                <span><i class="fa-solid fa-user-group text-emerald-500 mr-1"></i>${c.students.toLocaleString('vi-VN')} học viên</span>
+                <span><i class="fa-solid fa-signal text-indigo-500 mr-1"></i>${c.level}</span>
+                <span><i class="fa-solid fa-book-open text-teal-500 mr-1"></i>${c.lessonsCount} bài giảng</span>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-display font-extrabold text-lg ${c.price === 0 ? 'text-emerald-600' : 'text-primary-700'}">${formatVND(c.price)}</span>
+                ${c.originalPrice > c.price ? `<span class="text-xs text-slate-400 line-through">${formatVND(c.originalPrice)}</span>` : ''}
+              </div>
+              <span class="px-4 py-2 rounded-xl bg-primary-50 text-primary-700 group-hover:bg-primary-600 group-hover:text-white text-xs font-bold transition">Xem chi tiết</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. TRANG 2: DANH SÁCH KHÓA HỌC (COURSE LISTING - SIDEBAR TRÁI)
+    // =========================================================================
+    function renderCourseListingPage() {
+      const f = State.courseFilters;
+      let filtered = COURSES.filter(c => {
+        if (State.courseSearch && !c.title.toLowerCase().includes(State.courseSearch.toLowerCase()) && !c.category.toLowerCase().includes(State.courseSearch.toLowerCase())) return false;
+        if (f.categories.length > 0 && !f.categories.includes(c.category)) return false;
+        if (f.instructors.length > 0 && !f.instructors.includes(c.instructorId)) return false;
+        if (f.price === 'free' && c.price !== 0) return false;
+        if (f.price === 'paid' && c.price === 0) return false;
+        if (f.rating > 0 && c.rating < f.rating) return false;
+        if (f.level !== 'all' && c.level !== f.level) return false;
+        return true;
+      });
+
+      if (State.courseSort === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+      if (State.courseSort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+      if (State.courseSort === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+
+      const perPage = 4;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+      if (State.coursePage > totalPages) State.coursePage = 1;
+      const paginated = filtered.slice((State.coursePage - 1) * perPage, State.coursePage * perPage);
+
+      return `
+        ${renderBreadcrumb([{ label: 'Trang chủ', action: "navigate('home')" }, { label: 'Khóa học' }])}
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- SIDEBAR LỌC BÊN TRÁI (Khác bản gốc) -->
+            <aside class="lg:col-span-3 space-y-6">
+              <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-6">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <h3 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-sliders text-primary-600"></i> Bộ lọc</h3>
+                  <button onclick="resetCourseFilters()" class="text-xs font-semibold text-rose-600 hover:underline">Đặt lại</button>
+                </div>
+
+                <!-- Danh mục -->
+                <div>
+                  <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500 mb-3">Danh mục khóa học</h4>
+                  <div class="space-y-2">
+                    ${CATEGORIES.slice(0, 6).map(cat => {
+                      const cnt = COURSES.filter(c => c.category === cat.name).length;
+                      const checked = f.categories.includes(cat.name);
+                      return `
+                        <label class="flex items-center justify-between text-sm text-slate-700 cursor-pointer hover:text-primary-600">
+                          <span class="flex items-center gap-2.5">
+                            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCourseCatFilter('${cat.name}')" class="rounded text-primary-600 focus:ring-primary-500">
+                            <span>${cat.name}</span>
+                          </span>
+                          <span class="text-xs text-slate-400 font-medium">${cnt}</span>
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <!-- Giảng viên -->
+                <div class="pt-4 border-t border-slate-100">
+                  <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500 mb-3">Giảng viên</h4>
+                  <div class="space-y-2">
+                    ${INSTRUCTORS.map(inst => {
+                      const checked = f.instructors.includes(inst.id);
+                      return `
+                        <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer hover:text-primary-600">
+                          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCourseInstFilter(${inst.id})" class="rounded text-primary-600 focus:ring-primary-500">
+                          <span class="truncate">${inst.name}</span>
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <!-- Mức giá -->
+                <div class="pt-4 border-t border-slate-100">
+                  <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500 mb-3">Mức giá</h4>
+                  <div class="space-y-2 text-sm">
+                    ${[
+                      { val: 'all', label: 'Tất cả mức giá' },
+                      { val: 'free', label: 'Miễn phí' },
+                      { val: 'paid', label: 'Trả phí' }
+                    ].map(p => `
+                      <label class="flex items-center gap-2.5 text-slate-700 cursor-pointer">
+                        <input type="radio" name="priceFilter" ${f.price === p.val ? 'checked' : ''} onchange="State.courseFilters.price='${p.val}'; State.coursePage=1; render();" class="text-primary-600">
+                        <span>${p.label}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Đánh giá sao -->
+                <div class="pt-4 border-t border-slate-100">
+                  <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500 mb-3">Đánh giá</h4>
+                  <div class="space-y-2 text-sm">
+                    ${[0, 4.8, 4.5].map(r => `
+                      <label class="flex items-center gap-2.5 text-slate-700 cursor-pointer">
+                        <input type="radio" name="ratingFilter" ${f.rating === r ? 'checked' : ''} onchange="State.courseFilters.rating=${r}; State.coursePage=1; render();" class="text-primary-600">
+                        <span>${r === 0 ? 'Tất cả đánh giá' : `Từ ${r} sao trở lên ⭐`}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Trình độ -->
+                <div class="pt-4 border-t border-slate-100">
+                  <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500 mb-3">Trình độ</h4>
+                  <div class="space-y-2 text-sm">
+                    ${['all', 'Cơ bản', 'Trung cấp', 'Nâng cao'].map(lv => `
+                      <label class="flex items-center gap-2.5 text-slate-700 cursor-pointer">
+                        <input type="radio" name="levelFilter" ${f.level === lv ? 'checked' : ''} onchange="State.courseFilters.level='${lv}'; State.coursePage=1; render();" class="text-primary-600">
+                        <span>${lv === 'all' ? 'Tất cả trình độ' : lv}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <!-- CỘT CHÍNH BÊN PHẢI -->
+            <div class="lg:col-span-9 space-y-6">
+              <!-- Top Controls -->
+              <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="relative w-full sm:w-72">
+                  <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                  <input type="text" value="${State.courseSearch}" oninput="State.courseSearch=this.value; State.coursePage=1; render();" placeholder="Tìm khóa học..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 focus:border-primary-500 outline-none text-sm">
+                </div>
+                <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                  <select onchange="State.courseSort=this.value; render();" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 bg-white outline-none">
+                    <option value="newest" ${State.courseSort==='newest'?'selected':''}>Mới nhất</option>
+                    <option value="rating" ${State.courseSort==='rating'?'selected':''}>Đánh giá cao nhất</option>
+                    <option value="price-asc" ${State.courseSort==='price-asc'?'selected':''}>Giá thấp đến cao</option>
+                    <option value="price-desc" ${State.courseSort==='price-desc'?'selected':''}>Giá cao đến thấp</option>
+                  </select>
+                  <div class="flex items-center bg-slate-100 p-1 rounded-xl">
+                    <button onclick="State.courseViewMode='grid'; render();" class="w-9 h-8 rounded-lg flex items-center justify-center text-sm transition ${State.courseViewMode==='grid'?'bg-white text-primary-600 shadow-sm':'text-slate-500 hover:text-slate-700'}" title="Dạng lưới"><i class="fa-solid fa-table-cells-large"></i></button>
+                    <button onclick="State.courseViewMode='list'; render();" class="w-9 h-8 rounded-lg flex items-center justify-center text-sm transition ${State.courseViewMode==='list'?'bg-white text-primary-600 shadow-sm':'text-slate-500 hover:text-slate-700'}" title="Dạng danh sách"><i class="fa-solid fa-list"></i></button>
+                  </div>
+                </div>
+              </div>
+
+              <p class="text-sm text-slate-500">Hiển thị <strong class="text-slate-900">${filtered.length}</strong> khóa học phù hợp</p>
+
+              <!-- Course Results -->
+              ${paginated.length === 0 ? `
+                <div class="bg-white rounded-2xl p-12 text-center border border-slate-200">
+                  <i class="fa-solid fa-folder-open text-4xl text-slate-300 mb-3"></i>
+                  <p class="text-slate-600 font-semibold">Không tìm thấy khóa học nào phù hợp với bộ lọc hiện tại.</p>
+                  <button onclick="resetCourseFilters()" class="mt-4 px-5 py-2 rounded-xl bg-primary-600 text-white text-sm font-semibold">Đặt lại bộ lọc</button>
+                </div>
+              ` : State.courseViewMode === 'grid' ? `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  ${paginated.map(c => renderCourseCardGrid(c)).join('')}
+                </div>
+              ` : `
+                <div class="space-y-4">
+                  ${paginated.map(c => renderCourseCardList(c)).join('')}
+                </div>
+              `}
+
+              <!-- Pagination -->
+              ${totalPages > 1 ? `
+                <div class="flex items-center justify-center gap-2 pt-4">
+                  <button onclick="if(State.coursePage>1){State.coursePage--; render();}" class="w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-primary-50 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                  ${Array.from({ length: totalPages }, (_, i) => i + 1).map(p => `
+                    <button onclick="State.coursePage=${p}; render();" class="w-10 h-10 rounded-xl font-bold text-sm transition ${State.coursePage===p ? 'bg-primary-600 text-white shadow-md' : 'bg-white border border-slate-200 text-slate-700 hover:bg-primary-50'}">${p}</button>
+                  `).join('')}
+                  <button onclick="if(State.coursePage<${totalPages}){State.coursePage++; render();}" class="w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-primary-50 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleCourseCatFilter(cat) {
+      const arr = State.courseFilters.categories;
+      const idx = arr.indexOf(cat);
+      if (idx === -1) arr.push(cat); else arr.splice(idx, 1);
+      State.coursePage = 1;
+      render();
+    }
+
+    function toggleCourseInstFilter(id) {
+      const arr = State.courseFilters.instructors;
+      const idx = arr.indexOf(id);
+      if (idx === -1) arr.push(id); else arr.splice(idx, 1);
+      State.coursePage = 1;
+      render();
+    }
+
+    function resetCourseFilters() {
+      State.courseSearch = '';
+      State.courseFilters = { categories: [], instructors: [], price: 'all', rating: 0, level: 'all' };
+      State.coursePage = 1;
+      render();
+    }
+
+    // =========================================================================
+    // 8. TRANG 3: CHI TIẾT KHÓA HỌC (COURSE SINGLE - 5 TABS)
+    // =========================================================================
+    function renderCourseSinglePage() {
+      const c = COURSES.find(x => x.id === State.selectedCourseId) || COURSES[0];
+      const inst = INSTRUCTORS.find(i => i.id === c.instructorId);
+      const isEnrolled = State.enrolledCourseIds.includes(c.id);
+
+      const tabs = [
+        { id: 'overview', label: 'Tổng quan' },
+        { id: 'curriculum', label: 'Chương trình học' },
+        { id: 'instructor', label: 'Giảng viên' },
+        { id: 'faqs', label: 'FAQs' },
+        { id: 'reviews', label: `Đánh giá (${c.reviews.length})` }
+      ];
+
+      let tabContent = '';
+      if (State.courseTab === 'overview') {
+        tabContent = `
+          <div class="space-y-6">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 mb-2">Giới thiệu khóa học</h3>
+              <p class="text-sm sm:text-base text-slate-600 leading-relaxed">${c.overview}</p>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 mb-3">Bạn sẽ học được gì?</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${c.outcomes.map(o => `
+                  <div class="flex items-start gap-2.5 text-sm text-slate-700 bg-slate-50 p-3 rounded-xl">
+                    <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+                    <span>${o}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 mb-2">Đối tượng phù hợp</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">${c.targetAudience}</p>
+            </div>
+          </div>
+        `;
+      } else if (State.courseTab === 'curriculum') {
+        tabContent = `
+          <div class="space-y-3">
+            ${c.curriculum.map((sec, sIdx) => {
+              const isOpen = State.openCurriculumIdx === sIdx;
+              return `
+                <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                  <button onclick="State.openCurriculumIdx = ${isOpen ? -1 : sIdx}; render();" class="w-full px-5 py-4 bg-slate-50 hover:bg-primary-50/50 flex items-center justify-between text-left transition">
+                    <span class="font-bold text-slate-900 text-sm sm:text-base">${sec.section}</span>
+                    <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition ${isOpen ? 'rotate-180 text-primary-600' : ''}"></i>
+                  </button>
+                  ${isOpen ? `
+                    <div class="divide-y divide-slate-100 bg-white">
+                      ${sec.lessons.map(l => `
+                        <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-sm">
+                          <div class="flex items-center gap-3">
+                            <i class="fa-regular fa-circle-play text-primary-500"></i>
+                            <span class="text-slate-700 font-medium">${l.title}</span>
+                          </div>
+                          <div class="flex items-center gap-3">
+                            ${l.free || isEnrolled ? `
+                              <button onclick="openDemoLessonModal('${l.title.replace(/'/g, "\\'")}', '${l.duration}')" class="px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">
+                                ${isEnrolled ? 'Xem bài' : 'Học thử'}
+                              </button>
+                            ` : `<i class="fa-solid fa-lock text-slate-400 text-xs" title="Cần đăng ký khóa học"></i>`}
+                            <span class="text-xs text-slate-400 w-12 text-right">${l.duration}</span>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (State.courseTab === 'instructor') {
+        tabContent = `
+          <div class="flex flex-col sm:flex-row items-start gap-6">
+            <img src="${inst.avatar}" alt="${inst.name}" onerror="${imgFallback(inst.name)}" class="w-24 h-24 rounded-2xl object-cover shadow-md shrink-0">
+            <div class="space-y-3">
+              <div>
+                <h3 class="text-xl font-extrabold text-slate-900">${inst.name}</h3>
+                <p class="text-sm font-medium text-primary-600">${inst.title}</p>
+              </div>
+              <div class="flex flex-wrap gap-4 text-xs font-semibold text-slate-600">
+                <span><i class="fa-solid fa-book-open text-primary-500 mr-1"></i>${inst.coursesCount} khóa học</span>
+                <span><i class="fa-solid fa-users text-emerald-500 mr-1"></i>${inst.studentsCount.toLocaleString('vi-VN')} học viên</span>
+              </div>
+              <p class="text-sm text-slate-600 leading-relaxed">${inst.bio}</p>
+            </div>
+          </div>
+        `;
+      } else if (State.courseTab === 'faqs') {
+        const list = c.faqs.length ? c.faqs : GLOBAL_FAQS.slice(2, 5);
+        tabContent = `
+          <div class="space-y-3">
+            ${list.map((fq, idx) => {
+              const isOpen = State.openCourseFaqIdx === idx;
+              return `
+                <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                  <button onclick="State.openCourseFaqIdx = ${isOpen ? -1 : idx}; render();" class="w-full px-5 py-4 bg-white hover:bg-slate-50 flex items-center justify-between text-left">
+                    <span class="font-bold text-sm ${isOpen ? 'text-primary-700' : 'text-slate-900'}">${fq.q}</span>
+                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition ${isOpen ? 'rotate-180 text-primary-600' : ''}"></i>
+                  </button>
+                  ${isOpen ? `<div class="px-5 pb-4 text-sm text-slate-600 leading-relaxed">${fq.a}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (State.courseTab === 'reviews') {
+        const total = c.reviews.length || 1;
+        const starDist = [5, 4, 3, 2, 1].map(star => {
+          const cnt = c.reviews.filter(r => r.rating === star).length;
+          return { star, pct: Math.round((cnt / total) * 100) };
+        });
+
+        tabContent = `
+          <div class="space-y-8">
+            <!-- Summary -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center bg-slate-50 p-5 rounded-2xl">
+              <div class="sm:col-span-4 text-center">
+                <div class="font-display text-5xl font-extrabold text-slate-900">${c.rating}</div>
+                <div class="text-amber-400 text-sm my-1.5"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                <p class="text-xs text-slate-500">Dựa trên ${c.reviews.length} đánh giá</p>
+              </div>
+              <div class="sm:col-span-8 space-y-2">
+                ${starDist.map(d => `
+                  <div class="flex items-center gap-3 text-xs">
+                    <span class="w-10 font-semibold text-slate-600">${d.star} sao</span>
+                    <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+                      <div class="h-full bg-amber-400 rounded-full" style="width: ${d.pct}%"></div>
+                    </div>
+                    <span class="w-9 text-right text-slate-500">${d.pct}%</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Review List -->
+            <div class="space-y-4">
+              ${c.reviews.length === 0 ? `<p class="text-sm text-slate-500">Chưa có đánh giá nào. Hãy là người đầu tiên nhận xét!</p>` : c.reviews.map(r => `
+                <div class="p-4 rounded-2xl border border-slate-100 bg-white">
+                  <div class="flex items-center justify-between mb-1">
+                    <h4 class="font-bold text-sm text-slate-900">${r.name}</h4>
+                    <span class="text-xs text-slate-400">${r.date}</span>
+                  </div>
+                  <div class="text-amber-400 text-xs mb-2">${'<i class="fa-solid fa-star"></i>'.repeat(r.rating)}</div>
+                  <p class="text-sm text-slate-600">${r.comment}</p>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Add Review Form -->
+            <form onsubmit="submitCourseReview(event, ${c.id})" class="bg-slate-50 p-5 rounded-2xl space-y-4 border border-slate-200/70">
+              <h4 class="font-bold text-slate-900">Gửi đánh giá của bạn</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input type="text" id="revName" value="${State.user ? State.user.name : ''}" required placeholder="Họ và tên của bạn*" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-primary-500">
+                <select id="revStar" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-primary-500">
+                  <option value="5">⭐⭐⭐⭐⭐ (5/5 - Tuyệt vời)</option>
+                  <option value="4">⭐⭐⭐⭐ (4/5 - Rất tốt)</option>
+                  <option value="3">⭐⭐⭐ (3/5 - Khá)</option>
+                  <option value="2">⭐⭐ (2/5 - Trung bình)</option>
+                  <option value="1">⭐ (1/5 - Cần cải thiện)</option>
+                </select>
+              </div>
+              <textarea id="revText" rows="3" required placeholder="Chia sẻ cảm nhận của bạn về khóa học..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-primary-500"></textarea>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm transition">Gửi đánh giá</button>
+            </form>
+          </div>
+        `;
+      }
+
+      return `
+        ${renderBreadcrumb([
+          { label: 'Trang chủ', action: "navigate('home')" },
+          { label: 'Khóa học', action: "navigate('courses')" },
+          { label: c.title }
+        ])}
+
+        <!-- Course Header Gradient -->
+        <section class="bg-gradient-to-r from-slate-900 via-primary-900 to-primary-800 text-white py-12">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-8 space-y-4">
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-xl bg-emerald-500 text-white text-xs font-bold">${c.category}</span>
+                <span class="text-xs text-primary-200">Giảng viên: <strong class="text-white">${inst.name}</strong></span>
+              </div>
+              <h1 class="font-display text-2xl sm:text-4xl font-extrabold leading-tight">${c.title}</h1>
+              <div class="flex flex-wrap items-center gap-5 text-xs sm:text-sm text-primary-100 pt-2">
+                <span><i class="fa-regular fa-clock text-emerald-400 mr-1.5"></i>${c.duration}</span>
+                <span><i class="fa-solid fa-user-group text-emerald-400 mr-1.5"></i>${c.students.toLocaleString('vi-VN')} học viên</span>
+                <span><i class="fa-solid fa-signal text-emerald-400 mr-1.5"></i>${c.level}</span>
+                <span><i class="fa-solid fa-book-open text-emerald-400 mr-1.5"></i>${c.lessonsCount} bài giảng</span>
+                <span><i class="fa-solid fa-clipboard-question text-emerald-400 mr-1.5"></i>${c.quizzesCount} bài kiểm tra</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Course Body + Floating Enroll Card -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Left: 5 Tabs -->
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="flex overflow-x-auto border-b border-slate-200 bg-slate-50/70">
+              ${tabs.map(t => `
+                <button onclick="State.courseTab='${t.id}'; render();" class="px-5 py-4 text-sm font-bold whitespace-nowrap border-b-2 transition ${State.courseTab===t.id ? 'border-primary-600 text-primary-700 bg-white' : 'border-transparent text-slate-600 hover:text-primary-600'}">
+                  ${t.label}
+                </button>
+              `).join('')}
+            </div>
+            <div class="p-6 sm:p-8">${tabContent}</div>
+          </div>
+
+          <!-- Right: Enroll Card -->
+          <div class="lg:col-span-4 lg:-mt-40 relative z-20">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+              <img src="${c.image}" alt="${c.title}" onerror="${imgFallback(c.category)}" class="w-full h-52 object-cover">
+              <div class="p-6 space-y-5">
+                <div class="flex items-baseline gap-2.5">
+                  <span class="font-display text-3xl font-extrabold ${c.price === 0 ? 'text-emerald-600' : 'text-primary-700'}">${formatVND(c.price)}</span>
+                  ${c.originalPrice > c.price ? `<span class="text-sm text-slate-400 line-through">${formatVND(c.originalPrice)}</span>` : ''}
+                </div>
+                <button onclick="handleEnrollCourse(${c.id})" class="w-full py-3.5 rounded-xl font-bold text-sm shadow-lg transition flex items-center justify-center gap-2 ${isEnrolled ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/25' : 'bg-primary-600 hover:bg-primary-700 text-white shadow-primary-600/30'}">
+                  <i class="fa-solid ${isEnrolled ? 'fa-play' : 'fa-cart-plus'}"></i>
+                  <span>${isEnrolled ? 'Đã đăng ký - Vào học ngay' : 'Đăng ký học ngay'}</span>
+                </button>
+                <ul class="space-y-2.5 pt-3 border-t border-slate-100 text-xs text-slate-600">
+                  <li><i class="fa-solid fa-infinity text-primary-500 w-5"></i> Truy cập học trọn đời</li>
+                  <li><i class="fa-solid fa-mobile-screen text-primary-500 w-5"></i> Học trên máy tính & điện thoại</li>
+                  <li><i class="fa-solid fa-certificate text-primary-500 w-5"></i> Cấp chứng chỉ hoàn thành</li>
+                  <li><i class="fa-solid fa-shield-halved text-emerald-500 w-5"></i> Cam kết hoàn tiền 7 ngày</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleEnrollCourse(courseId) {
+      if (State.enrolledCourseIds.includes(courseId)) {
+        const c = COURSES.find(x => x.id === courseId);
+        openDemoLessonModal(c.curriculum[0].lessons[0].title, c.curriculum[0].lessons[0].duration);
+        return;
+      }
+      State.enrolledCourseIds.push(courseId);
+      const c = COURSES.find(x => x.id === courseId);
+      c.students += 1;
+      showToast(`Đăng ký khóa học "${c.title}" thành công!`, 'success');
+      render();
+    }
+
+    function openDemoLessonModal(title, duration) {
+      openModal(`
+        <div class="bg-slate-900 text-white">
+          <div class="px-5 py-4 flex items-center justify-between border-b border-slate-800">
+            <h3 class="font-bold text-sm truncate pr-4"><i class="fa-solid fa-circle-play text-emerald-400 mr-2"></i>${title}</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+          </div>
+          <div class="aspect-video flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-slate-900 to-primary-900">
+            <div class="w-16 h-16 rounded-full bg-emerald-500 flex items-center justify-center text-2xl shadow-xl mb-4 animate-pulse">
+              <i class="fa-solid fa-play ml-1"></i>
+            </div>
+            <p class="font-bold text-base">Đang phát video bài giảng mẫu</p>
+            <p class="text-xs text-slate-300 mt-1">Thời lượng: ${duration} • Chất lượng 1080p Full HD</p>
+          </div>
+        </div>
+      `, 'max-w-2xl');
+    }
+
+    function submitCourseReview(e, courseId) {
+      e.preventDefault();
+      const name = document.getElementById('revName').value.trim();
+      const rating = parseInt(document.getElementById('revStar').value);
+      const comment = document.getElementById('revText').value.trim();
+      const c = COURSES.find(x => x.id === courseId);
+      c.reviews.unshift({ name, rating, comment, date: 'Hôm nay' });
+      const avg = c.reviews.reduce((s, r) => s + r.rating, 0) / c.reviews.length;
+      c.rating = parseFloat(avg.toFixed(1));
+      showToast('Cảm ơn bạn đã gửi đánh giá khóa học!', 'success');
+      render();
+    }
+
+    // =========================================================================
+    // 9. TRANG 4 & 5: BLOG LISTING & BLOG SINGLE
+    // =========================================================================
+    function renderBlogCardGrid(b) {
+      return `
+        <article onclick="navigate('blog-single', {blogId: ${b.id}})" class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition cursor-pointer flex flex-col group">
+          <div class="aspect-[16/10] overflow-hidden bg-slate-100">
+            <img src="${b.image}" alt="${b.title}" onerror="${imgFallback('EduSpark Blog')}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="flex items-center gap-3 text-xs text-slate-500 mb-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-primary-50 text-primary-700 font-semibold">${b.category}</span>
+              <span><i class="fa-regular fa-calendar mr-1"></i>${b.date}</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-base leading-snug group-hover:text-primary-600 transition mb-2 line-clamp-2">${b.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 mb-4">${b.excerpt}</p>
+            <span class="mt-auto text-xs font-bold text-emerald-600 group-hover:translate-x-1 transition">Đọc tiếp →</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderBlogSidebar() {
+      const allTags = ['Lập trình', 'React', 'UI/UX', 'Figma', 'IELTS', 'AI', 'Marketing'];
+      const blogCats = ['Lập trình', 'Thiết kế UI/UX', 'Ngoại ngữ', 'Marketing'];
+      return `
+        <aside class="lg:col-span-4 space-y-6">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <h3 class="font-bold text-slate-900 mb-3">Danh mục bài viết</h3>
+            <div class="space-y-2 text-sm">
+              <button onclick="State.blogCategory='all'; State.blogTag='all'; navigate('blog');" class="w-full flex justify-between py-1.5 ${State.blogCategory==='all'?'text-primary-600 font-bold':'text-slate-600 hover:text-primary-600'}">
+                <span>Tất cả bài viết</span><span>${BLOGS.length}</span>
+              </button>
+              ${blogCats.map(cat => `
+                <button onclick="State.blogCategory='${cat}'; State.blogTag='all'; navigate('blog');" class="w-full flex justify-between py-1.5 ${State.blogCategory===cat?'text-primary-600 font-bold':'text-slate-600 hover:text-primary-600'}">
+                  <span>${cat}</span><span>${BLOGS.filter(b=>b.category===cat).length}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <h3 class="font-bold text-slate-900 mb-4">Bài viết gần đây</h3>
+            <div class="space-y-3.5">
+              ${BLOGS.slice(0, 3).map(b => `
+                <div onclick="navigate('blog-single', {blogId: ${b.id}})" class="flex items-center gap-3 cursor-pointer group">
+                  <img src="${b.image}" alt="${b.title}" class="w-16 h-14 rounded-xl object-cover shrink-0">
+                  <div>
+                    <h4 class="text-xs font-bold text-slate-800 line-clamp-2 group-hover:text-primary-600 transition">${b.title}</h4>
+                    <p class="text-[11px] text-slate-400 mt-0.5">${b.date}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <h3 class="font-bold text-slate-900 mb-3">Thẻ phổ biến</h3>
+            <div class="flex flex-wrap gap-2">
+              ${allTags.map(tag => `
+                <button onclick="State.blogTag='${tag}'; State.blogCategory='all'; navigate('blog');" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${State.blogTag===tag ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-primary-50 hover:text-primary-700'}">
+                  #${tag}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </aside>
+      `;
+    }
+
+    function renderBlogListingPage() {
+      let filtered = BLOGS.filter(b => {
+        if (State.blogSearch && !b.title.toLowerCase().includes(State.blogSearch.toLowerCase())) return false;
+        if (State.blogCategory !== 'all' && b.category !== State.blogCategory) return false;
+        if (State.blogTag !== 'all' && !b.tags.includes(State.blogTag)) return false;
+        return true;
+      });
+
+      const perPage = 4;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+      const paginated = filtered.slice((State.blogPage - 1) * perPage, State.blogPage * perPage);
+
+      return `
+        ${renderBreadcrumb([{ label: 'Trang chủ', action: "navigate('home')" }, { label: 'Blog' }])}
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div class="lg:col-span-8 space-y-6">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-4">
+              <div class="relative flex-1 min-w-[200px]">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" value="${State.blogSearch}" oninput="State.blogSearch=this.value; render();" placeholder="Tìm kiếm bài viết..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 focus:border-primary-500 outline-none text-sm">
+              </div>
+              <div class="flex items-center bg-slate-100 p-1 rounded-xl">
+                <button onclick="State.blogViewMode='grid'; render();" class="w-9 h-8 rounded-lg flex items-center justify-center text-sm ${State.blogViewMode==='grid'?'bg-white text-primary-600 shadow-sm':'text-slate-500'}"><i class="fa-solid fa-table-cells-large"></i></button>
+                <button onclick="State.blogViewMode='list'; render();" class="w-9 h-8 rounded-lg flex items-center justify-center text-sm ${State.blogViewMode==='list'?'bg-white text-primary-600 shadow-sm':'text-slate-500'}"><i class="fa-solid fa-list"></i></button>
+              </div>
+            </div>
+
+            ${paginated.length === 0 ? `<div class="bg-white p-10 rounded-2xl text-center text-slate-500">Không tìm thấy bài viết nào.</div>` : State.blogViewMode === 'grid' ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">${paginated.map(b => renderBlogCardGrid(b)).join('')}</div>
+            ` : `
+              <div class="space-y-4">
+                ${paginated.map(b => `
+                  <article onclick="navigate('blog-single', {blogId: ${b.id}})" class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col sm:flex-row group">
+                    <img src="${b.image}" alt="${b.title}" class="sm:w-56 h-44 sm:h-auto object-cover shrink-0">
+                    <div class="p-5 flex flex-col justify-between">
+                      <div>
+                        <span class="text-xs font-semibold text-primary-600">${b.category} • ${b.date}</span>
+                        <h3 class="font-bold text-slate-900 text-lg mt-1 group-hover:text-primary-600">${b.title}</h3>
+                        <p class="text-sm text-slate-600 mt-2 line-clamp-2">${b.excerpt}</p>
+                      </div>
+                      <span class="text-xs font-bold text-emerald-600 mt-3">Đọc chi tiết →</span>
+                    </div>
+                  </article>
+                `).join('')}
+              </div>
+            `}
+          </div>
+          ${renderBlogSidebar()}
+        </div>
+      `;
+    }
+
+    function renderBlogSinglePage() {
+      const idx = BLOGS.findIndex(b => b.id === State.selectedBlogId);
+      const b = BLOGS[idx] || BLOGS[0];
+      const prevBlog = BLOGS[(idx - 1 + BLOGS.length) % BLOGS.length];
+      const nextBlog = BLOGS[(idx + 1) % BLOGS.length];
+
+      return `
+        ${renderBreadcrumb([
+          { label: 'Trang chủ', action: "navigate('home')" },
+          { label: 'Blog', action: "navigate('blog')" },
+          { label: b.title }
+        ])}
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <article class="lg:col-span-8 space-y-8">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
+              <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight">${b.title}</h1>
+              <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-500">
+                <span><i class="fa-regular fa-user text-primary-500 mr-1.5"></i>${b.author}</span>
+                <span><i class="fa-regular fa-calendar text-emerald-500 mr-1.5"></i>${b.date}</span>
+                <span><i class="fa-regular fa-comments text-primary-500 mr-1.5"></i>${b.comments.length} bình luận</span>
+              </div>
+              <img src="${b.image}" alt="${b.title}" class="w-full h-72 sm:h-96 object-cover rounded-2xl">
+              <div class="space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base">
+                ${b.content.map(p => `<p>${p}</p>`).join('')}
+              </div>
+              <blockquote class="border-l-4 border-emerald-500 bg-emerald-50/60 p-5 rounded-r-2xl italic text-slate-800 font-medium">
+                "${b.quote}"
+              </blockquote>
+
+              <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold text-slate-500">Tags:</span>
+                  ${b.tags.map(t => `<button onclick="State.blogTag='${t}'; navigate('blog');" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-primary-50 text-xs font-semibold text-slate-600">#${t}</button>`).join('')}
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-500">Chia sẻ:</span>
+                  <button onclick="showToast('Đã sao chép liên kết bài viết!', 'success')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-primary-600 hover:text-white text-slate-600 flex items-center justify-center transition"><i class="fa-solid fa-link text-xs"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Prev / Next Article -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button onclick="navigate('blog-single', {blogId: ${prevBlog.id}})" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary-400 text-left transition">
+                <span class="text-xs font-semibold text-slate-400">← Bài viết trước</span>
+                <p class="font-bold text-slate-900 text-sm mt-1 line-clamp-1">${prevBlog.title}</p>
+              </button>
+              <button onclick="navigate('blog-single', {blogId: ${nextBlog.id}})" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary-400 text-right transition">
+                <span class="text-xs font-semibold text-slate-400">Bài viết tiếp theo →</span>
+                <p class="font-bold text-slate-900 text-sm mt-1 line-clamp-1">${nextBlog.title}</p>
+              </button>
+            </div>
+
+            <!-- Comments & Nested Replies -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
+              <h3 class="text-xl font-extrabold text-slate-900">Bình luận (${b.comments.length})</h3>
+              <div class="space-y-5">
+                ${b.comments.map(cm => `
+                  <div class="space-y-3">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div class="flex justify-between items-center mb-1.5">
+                        <span class="font-bold text-sm text-slate-900">${cm.name}</span>
+                        <span class="text-xs text-slate-400">${cm.date}</span>
+                      </div>
+                      <p class="text-sm text-slate-600">${cm.text}</p>
+                    </div>
+                    ${(cm.replies || []).map(rep => `
+                      <div class="ml-6 sm:ml-10 p-4 rounded-2xl bg-primary-50/50 border border-primary-100">
+                        <div class="flex justify-between items-center mb-1">
+                          <span class="font-bold text-sm text-primary-800">${rep.name} <span class="text-[10px] bg-primary-600 text-white px-2 py-0.5 rounded-full ml-1">Tác giả</span></span>
+                          <span class="text-xs text-slate-400">${rep.date}</span>
+                        </div>
+                        <p class="text-sm text-slate-700">${rep.text}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                `).join('')}
+              </div>
+
+              <form onsubmit="submitBlogComment(event, ${b.id})" class="pt-4 border-t border-slate-100 space-y-4">
+                <h4 class="font-bold text-slate-900">Để lại bình luận</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <input type="text" id="bcName" value="${State.user ? State.user.name : ''}" required placeholder="Họ và tên*" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary-500">
+                  <input type="email" id="bcEmail" value="${State.user ? State.user.email : ''}" required placeholder="Email*" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary-500">
+                </div>
+                <textarea id="bcText" rows="3" required placeholder="Nhập nội dung bình luận..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary-500"></textarea>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm transition">Gửi bình luận</button>
+              </form>
+            </div>
+          </article>
+          ${renderBlogSidebar()}
+        </div>
+      `;
+    }
+
+    function submitBlogComment(e, blogId) {
+      e.preventDefault();
+      const b = BLOGS.find(x => x.id === blogId);
+      b.comments.push({
+        id: Date.now(),
+        name: document.getElementById('bcName').value.trim(),
+        date: 'Vừa xong',
+        text: document.getElementById('bcText').value.trim(),
+        replies: []
+      });
+      showToast('Đã đăng bình luận của bạn!', 'success');
+      render();
+    }
+
+    // =========================================================================
+    // 10. TRANG 6: LIÊN HỆ (CONTACT)
+    // =========================================================================
+    function renderContactPage() {
+      return `
+        ${renderBreadcrumb([{ label: 'Trang chủ', action: "navigate('home')" }, { label: 'Liên hệ' }])}
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-5 space-y-6">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Kết nối ngay</span>
+                <h1 class="font-display text-3xl font-extrabold text-slate-900 mt-1">Liên hệ trực tiếp với EduSpark</h1>
+                <p class="text-sm text-slate-600 mt-2 leading-relaxed">Đội ngũ tư vấn học tập và hỗ trợ kỹ thuật của chúng tôi luôn sẵn sàng đồng hành cùng bạn.</p>
+              </div>
+              <div class="space-y-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center gap-4">
+                  <div class="w-12 h-12 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center text-lg"><i class="fa-solid fa-phone"></i></div>
+                  <div><p class="text-xs text-slate-500">Hotline tư vấn</p><p class="font-bold text-slate-900">1900 8868 (8:00 - 21:30)</p></div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center gap-4">
+                  <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-envelope"></i></div>
+                  <div><p class="text-xs text-slate-500">Email hỗ trợ</p><p class="font-bold text-slate-900">hotro@eduspark.vn</p></div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center gap-4">
+                  <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg"><i class="fa-solid fa-location-dot"></i></div>
+                  <div><p class="text-xs text-slate-500">Trụ sở chính</p><p class="font-bold text-slate-900">Cầu Giấy, Hà Nội, Việt Nam</p></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- OpenStreetMap Embed -->
+            <div class="lg:col-span-7 bg-white p-2 rounded-3xl border border-slate-200 shadow-sm h-80 lg:h-[380px] overflow-hidden">
+              <iframe title="Bản đồ EduSpark Hà Nội" class="w-full h-full rounded-2xl" frameborder="0" scrolling="no" src="https://www.openstreetmap.org/export/embed.html?bbox=105.7750%2C21.0200%2C105.8150%2C21.0450&layer=mapnik&marker=21.0320%2C105.7950"></iframe>
+            </div>
+          </div>
+
+          <!-- Contact Form -->
+          <div class="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm max-w-4xl">
+            <h2 class="font-display text-2xl font-extrabold text-slate-900 mb-2">Gửi tin nhắn cho chúng tôi</h2>
+            <p class="text-sm text-slate-500 mb-6">Email của bạn sẽ được bảo mật tuyệt đối. Các trường có dấu * là bắt buộc.</p>
+            <form onsubmit="submitContactForm(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input type="text" required placeholder="Họ và tên*" class="px-4 py-3 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary-500">
+                <input type="email" required placeholder="Email liên hệ*" class="px-4 py-3 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary-500">
+              </div>
+              <textarea rows="4" required placeholder="Nội dung cần tư vấn hoặc hợp tác giảng dạy..." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary-500"></textarea>
+              <button type="submit" class="px-7 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm shadow-md transition">Gửi tin nhắn</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitContactForm(e) {
+      e.preventDefault();
+      showToast('Cảm ơn bạn! Tin nhắn đã được gửi thành công, chúng tôi sẽ phản hồi sớm nhất.', 'success');
+      e.target.reset();
+    }
+
+    // =========================================================================
+    // 11. TRANG 7: CÂU HỎI THƯỜNG GẶP (FAQS)
+    // =========================================================================
+    function renderFaqsPage() {
+      const groups = ['Tất cả', 'Tài khoản', 'Khóa học', 'Thanh toán'];
+      const filtered = State.faqGroup === 'Tất cả' ? GLOBAL_FAQS : GLOBAL_FAQS.filter(f => f.group === State.faqGroup);
+
+      return `
+        ${renderBreadcrumb([{ label: 'Trang chủ', action: "navigate('home')" }, { label: 'Câu hỏi thường gặp (FAQs)' }])}
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h1 class="font-display text-3xl font-extrabold text-slate-900">Câu hỏi thường gặp</h1>
+              <p class="text-sm text-slate-500 mt-1">Giải đáp nhanh mọi thắc mắc về tài khoản, khóa học và thanh toán</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${groups.map(g => `
+                <button onclick="State.faqGroup='${g}'; State.openGlobalFaqIdx=0; render();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${State.faqGroup===g ? 'bg-primary-600 text-white shadow' : 'bg-white border border-slate-200 text-slate-600 hover:bg-primary-50'}">${g}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            ${filtered.map((fq, idx) => {
+              const isOpen = State.openGlobalFaqIdx === idx;
+              return `
+                <div class="bg-white rounded-2xl border ${isOpen ? 'border-primary-300 shadow-md' : 'border-slate-200/80'} overflow-hidden transition">
+                  <button onclick="State.openGlobalFaqIdx = ${isOpen ? -1 : idx}; render();" class="w-full px-5 py-4 flex items-center justify-between text-left gap-3">
+                    <span class="font-bold text-sm ${isOpen ? 'text-primary-700' : 'text-slate-900'}">${fq.q}</span>
+                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition shrink-0 ${isOpen ? 'rotate-180 text-primary-600' : ''}"></i>
+                  </button>
+                  ${isOpen ? `<div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">${fq.a}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Support Box -->
+          <div class="bg-gradient-to-r from-primary-600 to-emerald-600 rounded-3xl p-8 text-white flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div>
+              <h3 class="font-display text-xl sm:text-2xl font-extrabold">Bạn vẫn chưa tìm thấy câu trả lời?</h3>
+              <p class="text-sm text-primary-100 mt-1">Đội ngũ hỗ trợ EduSpark luôn sẵn sàng giải đáp trực tiếp cho bạn.</p>
+            </div>
+            <button onclick="navigate('contact')" class="px-6 py-3 rounded-xl bg-white text-primary-700 font-bold text-sm shadow-md hover:bg-slate-50 transition shrink-0">Liên hệ hỗ trợ ngay</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. TRANG 8: TRANG LỖI 404 (ERROR PAGE)
+    // =========================================================================
+    function renderErrorPage() {
+      return `
+        ${renderBreadcrumb([{ label: 'Trang chủ', action: "navigate('home')" }, { label: 'Lỗi 404' }])}
+        <div class="max-w-2xl mx-auto px-4 py-16 text-center space-y-6">
+          <svg viewBox="0 0 360 160" class="w-72 sm:w-96 mx-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="20" width="320" height="120" rx="28" fill="#EEF2FF"/>
+            <text x="180" y="108" text-anchor="middle" fill="#4F46E5" font-size="84" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">404</text>
+            <circle cx="65" cy="45" r="10" fill="#10B981" fill-opacity="0.35"/>
+            <circle cx="295" cy="115" r="14" fill="#6366F1" fill-opacity="0.25"/>
+          </svg>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Rất tiếc! Trang bạn tìm kiếm không tồn tại</h1>
+          <p class="text-sm sm:text-base text-slate-500">Đường dẫn có thể đã bị thay đổi hoặc tạm thời không khả dụng. Hãy quay về trang chủ để tiếp tục khám phá nhé.</p>
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button onclick="navigate('home')" class="px-6 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm shadow-md transition">Quay về Trang chủ</button>
+            <button onclick="navigate('courses')" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-md transition">Khám phá khóa học</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 13. TRANG 9: ĐĂNG NHẬP / ĐĂNG KÝ (LOGIN / REGISTER)
+    // =========================================================================
+    function renderAuthPage() {
+      return `
+        ${renderBreadcrumb([{ label: 'Trang chủ', action: "navigate('home')" }, { label: 'Đăng nhập / Đăng ký' }])}
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Login Box -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+              <h2 class="font-display text-2xl font-extrabold text-slate-900 mb-1">Đăng nhập</h2>
+              <p class="text-xs text-slate-500 mb-6">Chào mừng bạn quay trở lại cùng EduSpark</p>
+              <form onsubmit="handleAuthLogin(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email hoặc tên đăng nhập*</label>
+                  <input type="email" id="authLoginEmail" value="hocvien@eduspark.vn" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1.5">Mật khẩu*</label>
+                  <div class="relative">
+                    <input type="password" id="authLoginPass" value="123456" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary-500 pr-10">
+                    <button type="button" onclick="togglePassVisibility('authLoginPass', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><i class="fa-regular fa-eye"></i></button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
+                    <input type="checkbox" checked class="rounded text-primary-600"> Ghi nhớ đăng nhập
+                  </label>
+                  <button type="button" onclick="openForgotModal()" class="text-primary-600 font-semibold hover:underline">Quên mật khẩu?</button>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm shadow-md transition">Đăng nhập</button>
+              </form>
+            </div>
+
+            <!-- Register Box -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+              <h2 class="font-display text-2xl font-extrabold text-slate-900 mb-1">Đăng ký tài khoản</h2>
+              <p class="text-xs text-slate-500 mb-6">Tạo tài khoản miễn phí để bắt đầu hành trình học tập</p>
+              <form onsubmit="handleAuthRegister(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1.5">Họ và tên*</label>
+                  <input type="text" id="authRegName" required placeholder="VD: Nguyễn Minh Anh" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email*</label>
+                  <input type="email" id="authRegEmail" required placeholder="email@domain.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1.5">Mật khẩu*</label>
+                  <div class="relative">
+                    <input type="password" id="authRegPass" required placeholder="Tối thiểu 6 ký tự" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary-500 pr-10">
+                    <button type="button" onclick="togglePassVisibility('authRegPass', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><i class="fa-regular fa-eye"></i></button>
+                  </div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-md transition">Đăng ký ngay</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function togglePassVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.innerHTML = '<i class="fa-regular fa-eye-slash"></i>';
+      } else {
+        inp.type = 'password';
+        btn.innerHTML = '<i class="fa-regular fa-eye"></i>';
+      }
+    }
+
+    function handleAuthLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('authLoginEmail').value.trim();
+      const name = email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+      State.user = { name, email };
+      showToast(`Chào mừng ${name} quay trở lại EduSpark!`, 'success');
+      navigate('home');
+    }
+
+    function handleAuthRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('authRegName').value.trim();
+      const email = document.getElementById('authRegEmail').value.trim();
+      State.user = { name, email };
+      showToast(`Đăng ký thành công! Chào mừng ${name} đến với EduSpark.`, 'success');
+      navigate('home');
+    }
+
+    function openForgotModal() {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-slate-900">Khôi phục mật khẩu</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Nhập email đã đăng ký tài khoản EduSpark, chúng tôi sẽ gửi liên kết đặt lại mật khẩu mới.</p>
+          <form onsubmit="event.preventDefault(); closeModal(); showToast('Đã gửi hướng dẫn khôi phục mật khẩu tới email của bạn!', 'success');" class="space-y-4">
+            <input type="email" required placeholder="Nhập email của bạn..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary-500">
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-primary-600 text-white font-bold text-sm">Gửi yêu cầu</button>
+          </form>
+        </div>
+      `);
+    }
+
+    // Khởi chạy ứng dụng
+    window.onload = function() {
+      render();
+    };
+  </script>
+</body>
+</html>
